@@ -2865,7 +2865,7 @@ elseif ($datain == "systemsms") {
         $stmt->execute();
     }
     step('home', $from_id);
-} elseif ($text == $textbotlang['Admin']['btnKeyboard']['manageUser'] || $datain == "backlistuser") {
+} elseif ($text == $textbotlang['Admin']['btnKeyboard']['manageUser'] || $text == $textbotlang['keyboard']['manageUser'] || $datain == "backlistuser") {
     $keyboardtypelistuser = json_encode([
         'inline_keyboard' => [
             [

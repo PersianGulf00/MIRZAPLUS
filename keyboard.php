@@ -1,7 +1,9 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/bot_menu_customization.php';
 $setting = config_all('setting');
 $textbotlang = languagechange();
+$botFixedMenuCustomization = normalizeBotFixedMenuCustomization(config_get('setting', 'bot_fixed_menu_customization', null));
 //-----------------------------[  text panel  ]-------------------------------
 $adminrulecheck = select("admin", "*", "id_admin", $from_id, "select");
 $admin_idss = $adminrulecheck ? 1 : 0;
@@ -41,6 +43,19 @@ $keyboardLayout = json_decode($setting['keyboardmain'], true);
 $keyboardRows = [];
 if (is_array($keyboardLayout) && isset($keyboardLayout['keyboard']) && is_array($keyboardLayout['keyboard'])) {
     $keyboardRows = $keyboardLayout['keyboard'];
+}
+$keyboardRows = botFixedMenuApplyLayoutToRows(
+    $keyboardRows,
+    'customer',
+    $botFixedMenuCustomization,
+    array_keys(botFixedMenuCustomerButtonDefinitions())
+);
+
+$customerMenuSettings = botFixedMenuSettingsFor($botFixedMenuCustomization, 'customer');
+foreach (botFixedMenuCustomerButtonDefinitions() as $buttonId => $definition) {
+    if (isset($customerMenuSettings['labels'][$buttonId])) {
+        $replacements[$definition['source']] = $customerMenuSettings['labels'][$buttonId];
+    }
 }
 
 $agentPanelAllowed = $users['agent'] != "f";
@@ -147,40 +162,12 @@ $keyboardPanel = json_encode([
     ],
     'resize_keyboard' => true
 ]);
-if ($adminrulecheck['rule'] == "administrator") {
+$keyboardadminRows = botFixedMenuBuildAdminRows($adminrulecheck['rule'], $textbotlang, $botFixedMenuCustomization);
+if ($keyboardadminRows) {
     $keyboardadmin = json_encode([
-        'keyboard' => [
-            [['text' => $textbotlang['Admin']['Status']['btn']]],
-            [['text' => $textbotlang['Admin']['btnKeyboard']['managementPanel']], ['text' => $textbotlang['Admin']['btnKeyboard']['addPanel']]],
-            [['text' => $textbotlang['keyboard']['quickSetTimePrice']], ['text' => $textbotlang['keyboard']['quickSetVolumePrice']]],
-            [['text' => $textbotlang['Admin']['btnKeyboard']['manageUser']], ['text' => $textbotlang['keyboard']['shopSettings']]],
-            [['text' => $textbotlang['keyboard']['financial']], ['text' => $textbotlang['keyboard']['cronStatus']]],
-            [['text' => $textbotlang['keyboard']['supportSection']], ['text' => $textbotlang['keyboard']['educationSection']]],
-            [['text' => $textbotlang['keyboard']['generalSettings']], ['text' => $textbotlang['keyboard']['pendingReceipts']]],
-            [['text' => $textbotlang['bottext']['open_button']]],
-            [['text' => $textbotlang['users']['backbtn']]]
-        ],
-        'resize_keyboard' => true
-    ]);
-}
-if ($adminrulecheck['rule'] == "Seller") {
-    $keyboardadmin = json_encode([
-        'keyboard' => [
-            [['text' => $textbotlang['Admin']['Status']['btn']]],
-            [['text' => $textbotlang['keyboard']['manageUser']]],
-            [['text' => $textbotlang['users']['backbtn']]]
-        ],
-        'resize_keyboard' => true
-    ]);
-}
-if ($adminrulecheck['rule'] == "support") {
-    $keyboardadmin = json_encode([
-        'keyboard' => [
-            [['text' => $textbotlang['keyboard']['manageUser']]],
-            [['text' => $textbotlang['users']['backbtn']]]
-        ],
-        'resize_keyboard' => true
-    ]);
+        'keyboard' => $keyboardadminRows,
+        'resize_keyboard' => true,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 $CartManage = json_encode([
     'inline_keyboard' => [
