@@ -16,14 +16,14 @@ Refer to the source tree and installation checks for the supported integrations 
 
 ## Installation and updates
 
-This source archive does not point to an upstream project's release repository. Before using the installer for remote install/update, publish this fork and set:
+This distribution defaults to the official `PersianGulf00/MIRZAPLUS` repository, so the interactive install and Update menu work without a repository environment variable. If you publish a fork, set its repository before installing or updating so the script does not use the official source:
 
 ```bash
 export MIRZA_PIUS_GITHUB_REPO="OWNER/REPOSITORY"
 bash install.sh
 ```
 
-Until `MIRZA_PIUS_GITHUB_REPO` is configured, remote update selection and migration are intentionally unavailable. To update, publish your own tagged releases or `main` branch in that repository. Review the installer before running it: its **Remove** option removes system services and data and is intended only for a dedicated server.
+Publish tagged releases (or a `main` branch for beta updates) in that fork. The database migration command remains intentionally gated behind an explicitly configured `MIRZA_PIUS_GITHUB_REPO`. Review the installer before running it: its **Remove** option removes system services and data and is intended only for a dedicated server.
 
 ## License and notices
 

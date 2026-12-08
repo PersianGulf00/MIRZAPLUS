@@ -18,6 +18,7 @@ if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
     fi
 fi
 
+GIT_REPO_DEFAULT="PersianGulf00/MIRZAPLUS"
 INSTALL_LOG="/tmp/mirza_install.log"
 
 export DEBIAN_FRONTEND=noninteractive
@@ -316,7 +317,7 @@ _link_mirza() {
 function self_update_script() {
     local MASTER_PATH="/root/install.sh"
     local BIN_LINK="/usr/local/bin/mirza"
-    local REPO="${MIRZA_PIUS_GITHUB_REPO:-}"
+    local REPO="${MIRZA_PIUS_GITHUB_REPO:-$GIT_REPO_DEFAULT}"
     if [ -z "$REPO" ]; then
         echo -e "\e[33mRemote updates are not configured. Set MIRZA_PIUS_GITHUB_REPO=owner/repo after publishing your fork.\033[0m"
         return 0
@@ -387,7 +388,7 @@ self_update_script "$@"
 # ── Repo / paths ─────────────────────────────────────────────
 BOT_DIR_DEFAULT="/var/www/html/mirza-pius"
 CONFIG_FILE_DEFAULT="$BOT_DIR_DEFAULT/config.php"
-GIT_REPO="${MIRZA_PIUS_GITHUB_REPO:-}"
+GIT_REPO="${MIRZA_PIUS_GITHUB_REPO:-$GIT_REPO_DEFAULT}"
 LATEST_CACHE="/tmp/.mirza_pius_latest_version"
 IP_CACHE="/tmp/.mirza_pius_server_ip"
 
@@ -2771,6 +2772,8 @@ function update_bot() {
         printf " ${C_BAD}●${CR} ${C_BAD}No internet connection (even after DNS reset). Try again later.${CR}\n"
         sleep 2; show_menu; return 1
     fi
+    # Refresh GitHub tags on each explicit update so newly published releases appear immediately.
+    rm -f "$LATEST_CACHE"
     choose_source
     local _rc=$?
     if [ "$_rc" -eq 2 ]; then show_menu; return 0; fi
