@@ -2446,6 +2446,7 @@ Current amount: %s',
                         'reportCron' => '📝 Notification reports',
                         'reportNight' => '🌙 Nightly report',
                         'btnDontShowAgain' => 'Don\'t show again ⛓️‍💥',
+                        'btnHideAboutBotNotice' => 'Don\'t show me this again',
                         'btnDonate' => '🔐 Buy bot license',
                         'adminMenuHint' => '👇 Admin menu',
                         'msgHidden' => '

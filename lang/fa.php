@@ -2442,6 +2442,7 @@ f,n.n2',
                         'reportCron' => '📝 گزارش اطلاع رسانی ها',
                         'reportNight' => '🌙 گزارش شبانه',
                         'btnDontShowAgain' => 'دیگر نمایش نده ⛓️‍💥',
+                        'btnHideAboutBotNotice' => 'دیگر نشانم نده',
                         'btnDonate' => '🔐 خرید لایسنس ربات',
                         'adminMenuHint' => '👇 منوی مدیریت',
                         'msgHidden' => '
