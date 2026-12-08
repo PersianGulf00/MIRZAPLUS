@@ -140,11 +140,6 @@ $initials = mb_strtoupper(mb_substr($currentUser, 0, 1, 'UTF-8'), 'UTF-8');
             <span class="nav-icon"><?= icon('settings') ?></span><span
               class="nav-label"><?= $textbotlang['panel']['buttonStyleNav'] ?></span>
           </a>
-          <a href="bot_menu_buttons.php" class="nav-item <?= $activeNav === 'bot_menu_buttons' ? 'active' : '' ?>"
-            title="<?= $textbotlang['panel']['botMenuButtonsPageTitle'] ?>">
-            <span class="nav-icon"><?= icon('settings') ?></span><span
-              class="nav-label"><?= $textbotlang['panel']['botMenuButtonsNav'] ?></span>
-          </a>
           <a href="bottext.php" class="nav-item <?= $activeNav === 'bottext' ? 'active' : '' ?>"
             title="<?= $textbotlang['panel']['bottextPageTitle'] ?>">
             <span class="nav-icon"><?= icon('edit') ?></span><span
