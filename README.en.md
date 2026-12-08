@@ -58,22 +58,22 @@ elif command -v wget >/dev/null 2>&1; then
 else
   echo "Install curl or wget after any active apt job finishes."
   exit 1
-fi && MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS bash /tmp/mirzaplus-install.sh install --channel auto
+fi && bash /tmp/mirzaplus-install.sh install --channel auto
 ```
 
 Follow the interactive prompts, choose the stable release, and enter the domain, bot, and database details. If no version tag exists, the installer's `auto` channel falls back to the `main` branch source. **Do not put the bot token or passwords on the command line**; enter them only through the interactive prompts.
 
 The script runs as root, installs/changes system packages, configures Apache and MySQL, requests domain SSL, and places the application under `/var/www/html/mirza-pius`. Do not run it on shared hosting, a server with other websites, or a system containing important data. Take a full snapshot/backup first.
 
-After installation, run `mirza` as root to open the management menu. For an unprivileged shell, use `sudo env MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS mirza`. The repository setting is also needed for source-download/update options. The menu includes options such as updating, renewing SSL, and backing up the database.
+After installation, run `mirza` as root to open the management menu. The official repository is the default, so the menu's Update option works without extra environment settings. For a fork, set `MIRZA_PIUS_GITHUB_REPO=OWNER/REPOSITORY` to use its source and releases. From an unprivileged shell, use `sudo mirza` (or `sudo env MIRZA_PIUS_GITHUB_REPO=OWNER/REPOSITORY mirza` for a fork).
 
 > **Critical warning about Remove:** the `install.sh` removal option does not only delete the bot. Its code purges Apache/MySQL packages and services, removes database paths including `/var/lib/mysql`, and later deletes `/var/www/html` entirely. This can destroy every website and database on the machine. Never use `remove` or menu option 3 on a shared/multi-site server. Before any removal, take independent backups of all data and review the script.
 
 ## Updates and releases
 
-- **VPS:** after publishing a new version, use the `Update` menu or, as root, `MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS mirza update --channel release`. From an unprivileged shell, prefix it with `sudo env`. Back up the database and required files first.
+- **VPS:** after publishing a new version, use the `Update` menu or run `mirza update --channel release` as root. From an unprivileged shell, prefix the command with `sudo`. For an exact tag, use `mirza update --version 0.9.6`. Back up the database and required files first; the official repository is selected by default.
 - **Shared hosting:** download the hosting bundle for the same tag from Releases. Back up the live `config.php`, database, `storage/`, and custom assets first. Extract the bundle outside the live document root; replace application files without overwriting `config.php` or runtime data, then follow the database-migration instructions for that Release. This source does not document an automatic shared-host web updater; review release notes and schema changes before applying an update.
-- For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.5`). The Release workflow runs for tags. No ready-made Release bundle was present at the time this source was imported.
+- For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.6`). The Release workflow runs for tags. No ready-made Release bundle was present at the time this source was imported.
 
 ## Bot text and button customization
 

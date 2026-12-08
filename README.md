@@ -26,7 +26,7 @@ elif command -v wget >/dev/null 2>&1; then
 else
   echo "Install curl or wget after any active apt job finishes."
   exit 1
-fi && MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS bash /tmp/mirzaplus-install.sh install --channel auto
+fi && bash /tmp/mirzaplus-install.sh install --channel auto
 ```
 
 > **Important:** the source's `remove` installer option is destructive: it can purge Apache/MySQL, delete `/var/lib/mysql`, and remove `/var/www/html`. Do not use it on a shared or multi-site server. Read the full installation guide and back up first.
