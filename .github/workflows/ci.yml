@@ -41,6 +41,9 @@ jobs:
       - name: Test bot button details and text editor labels
         run: php tests/bot_text_editor_labels_test.php
 
+      - name: Test Telegram text-editor update routing
+        run: php tests/bot_text_editor_update_flow_test.php
+
       - name: Lint PHP files
         shell: bash
         run: |

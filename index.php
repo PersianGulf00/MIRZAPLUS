@@ -437,7 +437,10 @@ if ($user['joinchannel'] != "active") {
         }
     }
 }
-if ($text == "/start" || $datain == "start" || $text == "start") {
+$isBotTextEditorCallback = botTextEditorShouldBypassUserFlow($datain, $from_id, $admin_ids);
+if ($isBotTextEditorCallback) {
+    // The admin text-editor callback is dispatched after this customer flow.
+} elseif ($text == "/start" || $datain == "start" || $text == "start") {
     sendmessage($from_id, $textbotlang['users']['text_start'], $keyboard, "html");
     update("user", "Processing_value", "0", "id", $from_id);
     update("user", "Processing_value_one", "0", "id", $from_id);

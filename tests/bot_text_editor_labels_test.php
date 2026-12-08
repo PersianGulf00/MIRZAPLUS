@@ -55,6 +55,7 @@ foreach (['fa', 'en', 'ru', 'zh'] as $language) {
         'button_color_danger',
         'edit_button_text',
         'button_details_back',
+        'button_action_error',
     ] as $translationKey) {
         if (!is_string($translations[$translationKey] ?? null)) {
             throw new RuntimeException("{$language} is missing bot-text editor translation {$translationKey}.");

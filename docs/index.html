@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MIRZA PLUS / MIRZA PIUS: ربات تلگرام فروش و مدیریت اشتراک VPN، مینی‌اپ مشتری و پنل مدیریت. معرفی، نصب VPS و هاست، نسخه‌ها و سورس عمومی.">
+  <meta name="theme-color" content="#10182b">
+  <title>MIRZA PLUS / MIRZA PIUS — راهنمای پروژه</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #111a2e;
+      --panel-soft: #17233a;
+      --text: #edf3ff;
+      --muted: #b6c3d8;
+      --accent: #73e0c1;
+      --accent-2: #a6b8ff;
+      --warning: #ffd18b;
+      --border: #2a3853;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #172643 0, var(--bg) 55%);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.85;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: Consolas, "Liberation Mono", monospace; }
+    code {
+      direction: ltr;
+      unicode-bidi: plaintext;
+      background: #0a1222;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .1rem .35rem;
+      color: #d8e2ff;
+      overflow-wrap: anywhere;
+    }
+    .shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 52px 0 26px; }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .04em; }
+    h1 { font-size: clamp(2rem, 6vw, 3.7rem); line-height: 1.2; margin: 12px 0; }
+    .lead { max-width: 790px; color: var(--muted); font-size: 1.12rem; }
+    .chips, .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .chip { color: var(--muted); background: #111a2e; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 8px 16px; border-radius: 10px;
+      background: var(--accent); color: #07131b; font-weight: 800;
+    }
+    .button.secondary { color: var(--text); background: var(--panel-soft); border: 1px solid var(--border); }
+    main { padding-bottom: 48px; }
+    section { scroll-margin-top: 24px; margin: 20px 0; padding: clamp(20px, 4vw, 34px); background: rgba(17, 26, 46, .9); border: 1px solid var(--border); border-radius: 18px; }
+    h2 { margin: 0 0 16px; font-size: clamp(1.45rem, 3vw, 2rem); }
+    h3 { margin: 20px 0 8px; color: var(--accent-2); }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
+    .card { padding: 16px; border-radius: 12px; background: var(--panel-soft); border: 1px solid var(--border); }
+    .card h3 { margin-top: 0; }
+    .callout { margin: 16px 0; padding: 14px 16px; border-right: 4px solid var(--warning); background: #2b2116; border-radius: 8px; color: #ffe5be; }
+    [dir="ltr"] .callout { border-right: 0; border-left: 4px solid var(--warning); }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; padding: 16px; border-radius: 12px; background: #070c17; border: 1px solid var(--border); color: #d8e2ff; }
+    .guide-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    footer { padding: 20px 0 44px; color: var(--muted); font-size: .92rem; }
+    @media (max-width: 560px) { header { padding-top: 34px; } .shell { width: min(100% - 22px, 1080px); } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="eyebrow">پروژهٔ متن‌باز · نسخهٔ 0.9.14</div>
+      <h1>MIRZA PLUS <span style="color:var(--accent)">/</span> MIRZA PIUS</h1>
+      <p class="lead">سامانهٔ مدیریت فروش اشتراک VPN از طریق ربات تلگرام؛ همراه با مینی‌اپ مشتری، پنل مدیریت وب، اتصال به پنل‌های VPN و ابزارهای پرداخت و گزارش‌گیری.</p>
+      <div class="chips">
+        <span class="chip">ربات تلگرام</span>
+        <span class="chip">مینی‌اپ مشتری</span>
+        <span class="chip">پنل مدیریت وب</span>
+        <span class="chip">PHP · MySQL</span>
+        <span class="chip">راهنما فارسی و انگلیسی</span>
+      </div>
+      <nav class="actions" aria-label="پیوندهای پروژه">
+        <a class="button" href="https://github.com/PersianGulf00/MIRZAPLUS/releases/latest">آخرین نسخه و دانلود</a>
+        <a class="button secondary" href="https://github.com/PersianGulf00/MIRZAPLUS">مشاهدهٔ سورس عمومی</a>
+        <a class="button secondary" href="#install-fa">راهنمای نصب</a>
+        <a class="button secondary" href="#english">English</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="about-fa">
+        <h2>دربارهٔ پروژه</h2>
+        <p>MIRZA PIUS یک پروژهٔ PHP برای راه‌اندازی ربات فروش و مدیریت سرویس‌های اشتراکی VPN است. نسخهٔ عمومی شامل ربات تلگرام، مینی‌اپ مشتری، پنل مدیریت وب، ابزارهای نمایندگی، پرداخت، گزارش و کارهای زمان‌بندی‌شده است.</p>
+        <div class="grid">
+          <article class="card"><h3>مدیریت سرویس</h3><p>فروش، تمدید، آزمایش، کاتالوگ محصول، کیف پول، پرداخت دستی، تخفیف و معرفی کاربران.</p></article>
+          <article class="card"><h3>یکپارچه‌سازی</h3><p>درایورهای پنل‌های VPN و درگاه‌های پرداخت داخل سورس قرار دارند؛ هر اتصال باید با نسخهٔ پنل و کلیدهای شما تنظیم و آزمایش شود.</p></article>
+          <article class="card"><h3>مدیریت و اعلان‌ها</h3><p>مینی‌اپ مشتری، پنل وب مدیریت، گزارش‌ها، اعلان‌های سرویس و وظایف زمان‌بندی‌شده.</p></article>
+        </div>
+        <div class="guide-links">
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.fa.md">راهنمای کامل فارسی</a>
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.en.md">English installation guide</a>
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/LICENSE">مجوز و شرایط استفاده</a>
+        </div>
+      </section>
+
+      <section id="install-fa">
+        <h2>راهنمای نصب</h2>
+        <h3>نصب سریع روی VPS اختصاصی</h3>
+        <p>فقط روی VPS تازه و اختصاصی Debian/Ubuntu، با دسترسی root یا sudo اجرا کنید. Git لازم نیست؛ <code>curl</code> یا <code>wget</code> برای دریافت نصب‌کننده کافی است.</p>
+        <pre><code>if command -v curl >/dev/null 2>&1; then
+  curl -fsSL https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh -o /tmp/mirzaplus-install.sh
+elif command -v wget >/dev/null 2>&1; then
+  wget -qO /tmp/mirzaplus-install.sh https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh
+else
+  echo "Install curl or wget first."
+  exit 1
+fi &amp;&amp; bash /tmp/mirzaplus-install.sh install --channel auto</code></pre>
+        <p>مراحل نصب‌کننده را دنبال کنید و دامنه، توکن ربات، آیدی عددی مدیر و اطلاعات دیتابیس را فقط در ورودی تعاملی وارد کنید؛ آن‌ها را داخل دستور یا فایل عمومی قرار ندهید. برای شروع، به دامنهٔ خودتان <code>/install/</code> بروید و پس از تکمیل نصب در تلگرام به ربات <code>/start</code> بفرستید.</p>
+
+        <h3>نصب روی هاست اشتراکی</h3>
+        <ol>
+          <li>دامنه یا زیردامنه را به هاست وصل و HTTPS را فعال کنید؛ دیتابیس MySQL و کاربر محدود به همان دیتابیس بسازید.</li>
+          <li>بستهٔ <code>mirza-pius-host-…zip</code> را از <a href="https://github.com/PersianGulf00/MIRZAPLUS/releases/latest">آخرین Release</a> بگیرید و در ریشهٔ دامنه استخراج کنید. ZIP معمولی GitHub برای هاست بدون Composer کافی نیست؛ بستهٔ میزبانی شامل وابستگی‌هاست.</li>
+          <li>در مرورگر <code>https://دامنه-شما/install/</code> را باز کنید و مراحل بررسی سرور، دیتابیس و توکن را انجام دهید. دستور Cron اصلی نمایش‌داده‌شده را هر دقیقه اجرا کنید.</li>
+        </ol>
+
+        <h3>پیش‌نیازهای مهم</h3>
+        <ul>
+          <li>VPS: Debian/Ubuntu تازه و اختصاصی، دسترسی root، DNS دامنه و پورت‌های 80 و 443.</li>
+          <li>هاست: Apache سازگار با <code>.htaccess</code> و <code>mod_rewrite</code>، HTTPS و PHP مورد تأیید نصب‌کننده (PHP 8.4.27+ یا PHP 8.5.12+).</li>
+          <li>MySQL 5.7.8+ یا MariaDB 10.2+، Composer روی هاست یا استفاده از بستهٔ میزبانی، و افزونه‌هایی مانند <code>curl</code>، <code>pdo_mysql</code>، <code>mbstring</code>، <code>gd</code> و <code>zip</code>.</li>
+        </ul>
+        <div class="callout"><strong>هشدار حذف:</strong> گزینهٔ Remove نصب‌کننده مخرب است؛ می‌تواند Apache و MySQL را حذف کند، مسیر دیتابیس <code>/var/lib/mysql</code> و کل <code>/var/www/html</code> را پاک کند. روی سرور اشتراکی یا سروری که سایت/دیتابیس دیگری دارد اجرا نکنید؛ پیش از هر تغییر پشتیبان مستقل بگیرید.</div>
+        <p>این خلاصه جایگزین مراحل کامل و هشدارهای نصب نیست. پیش از اجرا، <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.fa.md">راهنمای کامل فارسی</a> یا <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.en.md">راهنمای انگلیسی</a> را بخوانید.</p>
+      </section>
+
+      <section id="release-fa">
+        <h2>نسخه و دانلود</h2>
+        <p>نسخهٔ درج‌شده در این صفحه <strong>0.9.14</strong> است. برای فایل میزبانی، یادداشت انتشار و تغییرات، از صفحهٔ آخرین نسخه استفاده کنید. نصب‌کنندهٔ VPS نیز سورس شاخهٔ عمومی <code>main</code> را می‌گیرد.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/PersianGulf00/MIRZAPLUS/releases/latest">صفحهٔ نسخه‌ها در GitHub</a>
+          <a class="button secondary" href="https://github.com/PersianGulf00/MIRZAPLUS/archive/refs/heads/main.zip">دریافت سورس شاخهٔ main</a>
+        </div>
+      </section>
+
+      <section id="english" lang="en" dir="ltr">
+        <h2>English overview &amp; installation</h2>
+        <p>MIRZA PIUS is a PHP Telegram bot for VPN subscription sales and management. It includes a customer Mini App, web admin panel, VPN-panel integrations, payment adapters, reseller tools, reporting, and scheduled tasks.</p>
+        <div class="grid">
+          <article class="card"><h3>Features</h3><p>Subscriptions, renewals, trials, product catalog, wallet, manual payment review, promotions, and referrals.</p></article>
+          <article class="card"><h3>Integrations</h3><p>Panel and payment adapters are included in source; configure and test each one with your own provider, API version, and credentials.</p></article>
+          <article class="card"><h3>Requirements</h3><p>Dedicated Debian/Ubuntu VPS or compatible Apache hosting, supported PHP, MySQL/MariaDB, HTTPS, and Composer or the hosting bundle.</p></article>
+        </div>
+        <h3>Quick VPS install</h3>
+        <p>Use a fresh, dedicated Debian/Ubuntu VPS as root or with sudo. Do not put tokens or passwords in shell commands.</p>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh -o /tmp/mirzaplus-install.sh
+bash /tmp/mirzaplus-install.sh install --channel auto</code></pre>
+        <p>Follow the interactive installer, then open <code>https://your-domain/install/</code> if prompted. Use the hosting bundle from the latest Release on shared hosting; the regular source ZIP does not include Composer's <code>vendor/</code> directory.</p>
+        <div class="callout"><strong>Destructive removal warning:</strong> the installer's Remove option can purge Apache/MySQL, delete <code>/var/lib/mysql</code>, and remove <code>/var/www/html</code>. Never run it on a shared or multi-site server. Back up first.</div>
+        <div class="guide-links">
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.en.md">Full English guide</a>
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.fa.md">راهنمای فارسی</a>
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS/releases/latest">Latest release</a>
+          <a href="https://github.com/PersianGulf00/MIRZAPLUS">Source repository</a>
+        </div>
+      </section>
+
+      <section id="license-fa">
+        <h2>مجوز، امنیت و اطلاعات پروژه</h2>
+        <p>مخزن عمومی پروژه در GitHub قرار دارد و سورس شامل مجوز <strong>AGPL-3.0-or-later</strong> و اعلان‌های بالادستی است. اعلان توزیع درج‌شده در بستهٔ اصلی به VPN STOR و <a href="https://t.me/VPNSTOREP">@VPNSTOREP</a> اشاره می‌کند؛ این موضوع جایگزین بررسی مجوز و حقوق بازتوزیع نیست.</p>
+        <p>فایل <code>config.php</code>، توکن ربات، گذرواژهٔ دیتابیس و کلیدهای پرداخت/پنل را عمومی نکنید. اگر توکن افشا شد، آن را از BotFather تعویض کنید. قبل از نصب، به‌روزرسانی یا حذف، از دیتابیس و فایل‌های اجرایی پشتیبان بگیرید.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>صفحهٔ پروژه: <a href="https://github.com/PersianGulf00/MIRZAPLUS">github.com/PersianGulf00/MIRZAPLUS</a> · نسخه‌ها و بسته‌ها: <a href="https://github.com/PersianGulf00/MIRZAPLUS/releases">Releases</a> · <a href="https://github.com/PersianGulf00/MIRZAPLUS/blob/main/LICENSE">AGPL-3.0-or-later</a></p>
+      <p>این نرم‌افزار نیازمند پیکربندی، اعتبارنامه‌ها و آزمایش مستقل در محیط خودتان است. انتشار سورس یا بسته به معنی میزبانی عمومی ربات آماده نیست.</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -115,6 +115,10 @@ if ($adminrulecheck['rule'] != "administrator") {
         return;
     }
 }
+if (botTextEditorHandleAdminCallback($datain)) {
+    return;
+}
+
 $isGatewayOptionClick = preg_match('/^paygwopt-(\w+)$/', $datain, $gatewayOption);
 if ($isGatewayOptionClick) {
     $text = $textbotlang['keyboard'][$gatewayOption[1]] ?? '';
@@ -9618,53 +9622,8 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     update("marzban_panel", "inbounds", $panel_id_mirza, "id", $panel_id);
     sendmessage($from_id, $textbotlang['Admin']['addorder']['panelSelected'], $panelOptions['mirza_agent'], 'HTML');
 } elseif ($text == $textbotlang['bottext']['open_button']) {
-    $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$user['lang']] ?? $bt_lang]);
-    sendmessage($from_id, $bt_home, keyboard_list_text($user['lang']), 'HTML');
-} elseif ($datain == "bt_close") {
-    deletemessage($from_id, $message_id);
-    sendmessage($from_id, $textbotlang['bottext']['msg_closed'], null, 'HTML');
-} elseif (preg_match('/bt_lang:(.*)/', $datain, $dataget)) {
-    $lang = $dataget[1];
-    if (!in_array($lang, ['fa', 'en', 'ru', 'zh'], true)) {
-        $lang = 'fa';
-    }
-    $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang]);
-    Editmessagetext($from_id, $message_id, $bt_home, keyboard_list_text($lang));
-} elseif (preg_match('/^bt_details\|([^|]+)\|(.+)$/', $datain, $dataget)) {
-    $bt_lang = $dataget[1];
-    $bt_key = $dataget[2];
-    if (!in_array($bt_lang, ['fa', 'en', 'ru', 'zh'], true)) {
-        $bt_lang = 'fa';
-    }
-    $bt_details = keyboard_text_button_details($bt_lang, $bt_key);
-    if (is_array($bt_details)) {
-        Editmessagetext($from_id, $message_id, $bt_details['text'], $bt_details['keyboard'], 'HTML');
-    } else {
-        $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$bt_lang] ?? $bt_lang]);
-        Editmessagetext($from_id, $message_id, $bt_home, keyboard_list_text($bt_lang));
-    }
-} elseif (preg_match('/^bt_list\|([^|]+)$/', $datain, $dataget)) {
-    $bt_lang = $dataget[1];
-    if (!in_array($bt_lang, ['fa', 'en', 'ru', 'zh'], true)) {
-        $bt_lang = 'fa';
-    }
-    $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$bt_lang] ?? $bt_lang]);
-    Editmessagetext($from_id, $message_id, $bt_home, keyboard_list_text($bt_lang));
-} elseif (preg_match('/^bt_edit\|([^|]+)\|(.+)$/', $datain, $dataget)) {
-    $bt_lang = $dataget[1];
-    $bt_key = $dataget[2];
-    if (!in_array($bt_lang, ['fa', 'en', 'ru', 'zh'], true)) {
-        $bt_lang = 'fa';
-    }
-    $bt_edit_prompt = $textbotlang['Admin']['askNewText'] . "\n\n" . $textbotlang['bottext']['reset_hint'];
-    if (in_array($bt_key, bottextPremiumEmojiMessageKeys(), true)) {
-        $bt_edit_prompt .= "\n\n" . $textbotlang['bottext']['premium_emoji_hint'];
-    }
-    Editmessagetext($from_id, $message_id, $bt_edit_prompt, $backadmin, 'HTML');
-    savedata("clear", "bt_lang", $bt_lang);
-    savedata("save", "bt_key", $bt_key);
-    step("get_new_text", $from_id);
-
+    $bt_lang = botTextEditorNormalizeLanguage($user['lang'] ?? 'fa');
+    sendmessage($from_id, botTextEditorHomeText($bt_lang), keyboard_list_text($bt_lang), 'HTML');
 } elseif ($user['step'] == "get_new_text") {
     $userdata = json_decode((string) ($user['Processing_value'] ?? ''), true);
     if (!is_array($userdata)) {
