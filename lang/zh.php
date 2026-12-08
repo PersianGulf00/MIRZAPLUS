@@ -23,6 +23,7 @@ return [
                 'button_color_danger' => '🔴 红色',
                 'edit_button_text' => '✏️ 编辑按钮文字',
                 'button_details_back' => '↩️ 返回列表',
+                'button_action_error' => '⚠️ 操作未能完成，请重试。',
                 'msg_reset_done' => '✅ 此文本已恢复为默认。',
                 'msg_session' => '⛔️ 会话已过期，请重新打开。',
                 'msg_empty' => '⛔️ 文本为空。请重新发送或点击「关闭」。',

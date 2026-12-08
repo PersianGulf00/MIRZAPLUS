@@ -1,6 +1,6 @@
 # English guide — MIRZA PLUS / MIRZA PIUS
 
-> The file found in Google Drive was `MIRZA-PIUS-source.zip`; the source calls this edition **MIRZA PIUS**. I have kept its internal branding, paths, and license notices rather than silently rewriting them. The imported `version` file says `0.9.4`.
+> The file found in Google Drive was `MIRZA-PIUS-source.zip`; the source calls this edition **MIRZA PIUS**. I have kept its internal branding, paths, and license notices rather than silently rewriting them. The current `version` file says `0.9.14`.
 
 ## Overview and features
 
@@ -71,9 +71,9 @@ After installation, run `mirza` as root to open the management menu. The officia
 
 ## Updates and releases
 
-- **VPS:** after publishing a new version, use the `Update` menu or run `mirza update --channel release` as root. From an unprivileged shell, prefix the command with `sudo`. For an exact tag, use `mirza update --version 0.9.13`. Back up the database and required files first; the official repository is selected by default.
+- **VPS:** after publishing a new version, use the `Update` menu or run `mirza update --channel release` as root. From an unprivileged shell, prefix the command with `sudo`. For an exact tag, use `mirza update --version 0.9.14`. Back up the database and required files first; the official repository is selected by default.
 - **Shared hosting:** download the hosting bundle for the same tag from Releases. Back up the live `config.php`, database, `storage/`, and custom assets first. Extract the bundle outside the live document root; replace application files without overwriting `config.php` or runtime data, then follow the database-migration instructions for that Release. This source does not document an automatic shared-host web updater; review release notes and schema changes before applying an update.
-- For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.13`). Pushing the matching tag runs the Release workflow, which publishes a hosting bundle with the release.
+- For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.14`). Pushing the matching tag runs the Release workflow, which publishes a hosting bundle with the release.
 
 ## Bot text and button customization
 
