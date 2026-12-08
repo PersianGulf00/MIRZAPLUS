@@ -1,6 +1,7 @@
 <?php
 require_once 'vendor/autoload.php';
 require 'config.php';
+require_once __DIR__ . '/bot_text_emoji.php';
 ini_set('error_log', 'error_log');
 
 const MIN_PHP_VERSION = PHP_VERSION_ID >= 80500 ? '8.5.12' : '8.4.27';

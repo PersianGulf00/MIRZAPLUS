@@ -6,7 +6,7 @@ This repository contains the **MIRZA PLUS** project source and its installation 
 
 ## Quick overview
 
-MIRZA PIUS is a PHP Telegram bot for VPN subscription sales and management, with a customer Mini App, web administration panel, VPN-panel integrations, payment adapters, and scheduled jobs. The imported source reports version `0.9.4` in `version`.
+MIRZA PIUS is a PHP Telegram bot for VPN subscription sales and management, with a customer Mini App, web administration panel, VPN-panel integrations, payment adapters, and scheduled jobs. The current release version is tracked in the `version` file.
 
 - **Persian:** [ویژگی‌ها، پیش‌نیازها، نصب VPS و هاست، تنظیمات، به‌روزرسانی و عیب‌یابی](README.fa.md)
 - **English:** [Features, requirements, VPS and shared-host installation, configuration, updates, and troubleshooting](README.en.md)

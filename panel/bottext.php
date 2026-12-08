@@ -67,6 +67,7 @@ $onlyChanged = !empty($_GET['changed']);
 
 $groupCounts = array_fill_keys(array_keys($baseTexts), 0);
 $visible = [];
+$premiumEmojiEditableKeys = array_fill_keys(bottextPremiumEmojiMessageKeys(), true);
 foreach ($defaults as $key => $default) {
     $current = $overrides[$key] ?? $default;
     if ($onlyChanged && !isset($overrides[$key]))
@@ -78,6 +79,7 @@ foreach ($defaults as $key => $default) {
     if ($group === '' || $groupKey === $group)
         $visible[$key] = $current;
 }
+$showPremiumEmojiHelp = (bool) array_intersect_key($visible, $premiumEmojiEditableKeys);
 $tabUrl = fn($groupKey) => 'bottext.php?' . http_build_query(['lang' => $lang, 'group' => $groupKey, 'q' => $query ?: null, 'changed' => $onlyChanged ? 1 : null]);
 
 $pageTitle = $textbotlang['panel']['bottextPageTitle'];
@@ -85,6 +87,12 @@ $pageLede = $textbotlang['panel']['bottextPageLede'];
 $activeNav = 'bottext';
 include __DIR__ . '/inc/layout_head.php';
 ?>
+
+<?php if ($showPremiumEmojiHelp): ?>
+    <div class="notice notice-warn fade-up" style="margin-bottom:14px;line-height:1.8">
+        <?= htmlspecialchars($textbotlang['panel']['bottextPremiumEmojiHelp'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+    </div>
+<?php endif; ?>
 
 <div style="display:flex;gap:4px;margin-bottom:14px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:5px;overflow-x:auto" class="fade-up">
     <?php foreach (['' => array_sum($groupCounts)] + $groupCounts as $groupKey => $groupCount): ?>
@@ -139,6 +147,15 @@ include __DIR__ . '/inc/layout_head.php';
                         </label>
                         <textarea name="texts[<?= htmlspecialchars($key) ?>]" class="textarea" dir="auto" rows="<?= min(8, substr_count($current, "\n") + 1) ?>">
 <?= htmlspecialchars($current) ?></textarea>
+                        <?php if (isset($premiumEmojiEditableKeys[$key])): ?>
+                            <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px"
+                                data-premium-emoji-insert
+                                data-prompt-id="<?= htmlspecialchars($textbotlang['panel']['bottextEmojiPromptId'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                                data-prompt-fallback="<?= htmlspecialchars($textbotlang['panel']['bottextEmojiPromptFallback'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                                data-invalid="<?= htmlspecialchars($textbotlang['panel']['bottextEmojiInvalid'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                                <?= htmlspecialchars($textbotlang['panel']['bottextPremiumEmojiButton'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                            </button>
+                        <?php endif; ?>
                         <?php if (isset($overrides[$key])): ?>
                             <div class="field-hint" style="display:flex;align-items:flex-start;gap:8px">
                                 <span style="flex:1;white-space:pre-wrap"><?= $textbotlang['panel']['bottextDefaultLabel'] ?> <?= htmlspecialchars($defaults[$key]) ?></span>
@@ -155,5 +172,31 @@ include __DIR__ . '/inc/layout_head.php';
         </form>
     <?php endif; ?>
 </div>
+
+<script>
+document.querySelectorAll('[data-premium-emoji-insert]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var id = window.prompt(button.dataset.promptId || 'Premium emoji ID:');
+        if (id === null) return;
+        id = id.trim();
+        if (!/^\d+$/.test(id)) {
+            window.alert(button.dataset.invalid || 'Emoji ID must contain digits only.');
+            return;
+        }
+        var fallback = window.prompt(button.dataset.promptFallback || 'Fallback emoji:', '✨');
+        if (fallback === null || fallback.trim() === '') return;
+        fallback = fallback.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var textarea = button.closest('.field').querySelector('textarea');
+        if (!textarea) return;
+        var tag = '<tg-emoji emoji-id="' + id + '">' + fallback + '</tg-emoji>';
+        var start = Number.isInteger(textarea.selectionStart) ? textarea.selectionStart : textarea.value.length;
+        var end = Number.isInteger(textarea.selectionEnd) ? textarea.selectionEnd : start;
+        textarea.value = textarea.value.slice(0, start) + tag + textarea.value.slice(end);
+        textarea.focus();
+        textarea.setSelectionRange(start + tag.length, start + tag.length);
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+});
+</script>
 
 <?php include __DIR__ . '/inc/layout_foot.php'; ?>

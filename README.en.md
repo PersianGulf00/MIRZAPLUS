@@ -75,6 +75,12 @@ After installation, run `mirza` as root to open the management menu. For an unpr
 - **Shared hosting:** download the hosting bundle for the same tag from Releases. Back up the live `config.php`, database, `storage/`, and custom assets first. Extract the bundle outside the live document root; replace application files without overwriting `config.php` or runtime data, then follow the database-migration instructions for that Release. This source does not document an automatic shared-host web updater; review release notes and schema changes before applying an update.
 - For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.5`). The Release workflow runs for tags. No ready-made Release bundle was present at the time this source was imported.
 
+## Bot text and button customization
+
+- Premium emoji are supported in the editable bot message text. Send an emoji directly through the bot's Telegram text editor to capture its custom ID, or use the web admin's **Bot Texts** editor to insert `<tg-emoji emoji-id="ID">✨</tg-emoji>` with a numeric ID. This workflow is for message text only, not button labels or Mini App content. If Telegram rejects a custom emoji, its regular fallback is sent.
+- The **Button Styles** panel supports a default style plus exact-label overrides for Telegram inline buttons. Telegram offers only its fixed blue, green, and red styles here; arbitrary HEX colors and Reply Keyboard button colors are not exposed by the Bot API.
+- The customer Mini App's HTML buttons are separate from Telegram chat buttons.
+
 ## Security and backups
 
 - `config.php` contains the Telegram token and database credentials. Never publish it to GitHub, an issue, public logs, or screenshots. If the bot token leaks, rotate it through BotFather.

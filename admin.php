@@ -9610,7 +9610,11 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     if (!in_array($bt_lang, ['fa', 'en', 'ru', 'zh'], true)) {
         $bt_lang = 'fa';
     }
-    sendmessage($from_id, $textbotlang['Admin']['askNewText'] . "\n\n" . $textbotlang['bottext']['reset_hint'], $backadmin, 'HTML');
+    $bt_edit_prompt = $textbotlang['Admin']['askNewText'] . "\n\n" . $textbotlang['bottext']['reset_hint'];
+    if (in_array($bt_key, bottextPremiumEmojiMessageKeys(), true)) {
+        $bt_edit_prompt .= "\n\n" . $textbotlang['bottext']['premium_emoji_hint'];
+    }
+    sendmessage($from_id, $bt_edit_prompt, $backadmin, 'HTML');
     savedata("clear", "bt_lang", $bt_lang);
     savedata("save", "bt_key", $bt_key);
     step("get_new_text", $from_id);
