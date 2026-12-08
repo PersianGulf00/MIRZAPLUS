@@ -34,54 +34,67 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         [
                                 'label' => 'Button: Buy subscription',
                                 'key' => 'textbot.sell',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: My services',
                                 'key' => 'textbot.purchasedServices',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Renew service',
                                 'key' => 'textbot.extend',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Test account',
                                 'key' => 'textbot.userTest',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Wallet & top-up',
                                 'key' => 'textbot.accountWallet',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Add balance',
                                 'key' => 'textbot.addBalance',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Tariffs',
                                 'key' => 'textbot.tariffList',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Support',
                                 'key' => 'textbot.support',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Education',
                                 'key' => 'textbot.help',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Referrals',
                                 'key' => 'textbot.affiliates',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Gift code',
                                 'key' => 'textbot.discount',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: Lucky wheel',
                                 'key' => 'textbot.wheelLuck',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Button: FAQ',
                                 'key' => 'textbot.faq',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'After-purchase message',

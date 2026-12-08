@@ -34,54 +34,67 @@ return [
                         [
                                 'label' => '按钮：购买订阅',
                                 'key' => 'textbot.sell',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：我的服务',
                                 'key' => 'textbot.purchasedServices',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：续费服务',
                                 'key' => 'textbot.extend',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：测试账号',
                                 'key' => 'textbot.userTest',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：钱包与充值',
                                 'key' => 'textbot.accountWallet',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：增加余额',
                                 'key' => 'textbot.addBalance',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：资费',
                                 'key' => 'textbot.tariffList',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：客服',
                                 'key' => 'textbot.support',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：教程',
                                 'key' => 'textbot.help',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：推荐返利',
                                 'key' => 'textbot.affiliates',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：礼品码',
                                 'key' => 'textbot.discount',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：幸运转盘',
                                 'key' => 'textbot.wheelLuck',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '按钮：常见问题',
                                 'key' => 'textbot.faq',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => '购买后消息',
