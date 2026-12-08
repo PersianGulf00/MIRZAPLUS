@@ -1611,6 +1611,81 @@ $keyboard_stat = json_encode([
         ]
     ]
 ]);
+function keyboard_text_button_details($lang, $key)
+{
+    global $textbotlang, $setting, $keyboardRows;
+
+    if (!in_array($lang, ['fa', 'en', 'ru', 'zh'], true) || !is_string($key)) {
+        return null;
+    }
+
+    $item = null;
+    foreach (($textbotlang['bottext']['items'] ?? []) as $candidate) {
+        if (is_array($candidate)
+            && !empty($candidate['show_current'])
+            && ($candidate['key'] ?? null) === $key
+        ) {
+            $item = $candidate;
+            break;
+        }
+    }
+    if (!is_array($item) || !is_string($item['label'] ?? null)) {
+        return null;
+    }
+
+    $languageTexts = bottextEditorLanguageTexts($lang);
+    $currentLabel = is_array($languageTexts)
+        ? bottextEditorValueAtPath($languageTexts['current'], $key)
+        : null;
+    if ($currentLabel === null) {
+        return null;
+    }
+
+    $inlineMainMenu = ($setting['inlinebtnmain'] ?? '') === 'oninline';
+    if ($inlineMainMenu) {
+        $buttonStyle = '';
+        foreach (botFixedMenuCustomerButtonDefinitions() as $definition) {
+            if (!is_array($definition['path'] ?? null)
+                || implode('.', $definition['path']) !== $key
+            ) {
+                continue;
+            }
+            foreach (($keyboardRows ?? []) as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                foreach ($row as $button) {
+                    if (is_array($button)
+                        && ($button['text'] ?? null) === ($definition['source'] ?? null)
+                        && botInlineButtonStyleIsValid($button['style'] ?? null)
+                    ) {
+                        $buttonStyle = $button['style'];
+                        break 3;
+                    }
+                }
+            }
+        }
+        $style = bottextEditorEffectiveInlineButtonStyle(
+            $currentLabel,
+            $setting['inline_button_styles'] ?? null,
+            $buttonStyle
+        );
+        $colorKey = $style === '' ? 'button_color_default' : 'button_color_' . $style;
+    } else {
+        $colorKey = 'button_color_unavailable';
+    }
+    $colorLabel = $textbotlang['bottext'][$colorKey] ?? $textbotlang['bottext']['button_color_default'] ?? 'Telegram default';
+
+    return bottextEditorBuildButtonDetails(
+        $textbotlang['bottext'] ?? [],
+        $item['label'],
+        $currentLabel,
+        is_string($colorLabel) ? $colorLabel : 'Telegram default',
+        $lang,
+        $key
+    );
+}
+
 function keyboard_list_text($lang)
 {
     global $textbotlang;
@@ -1619,20 +1694,13 @@ function keyboard_list_text($lang)
     }
     $keyboard_text = ['inline_keyboard' => []];
     $keyboard_list_text = $textbotlang['bottext']['items'] ?? [];
-    $languageFile = __DIR__ . '/lang/' . $lang . '.php';
-    if (is_file($languageFile)) {
-        $defaultLanguageTexts = require $languageFile;
-        $currentLanguageTexts = $defaultLanguageTexts;
-        if (is_array($defaultLanguageTexts) && is_array($currentLanguageTexts)) {
-            $savedEmojiLabels = customEmojiLabels();
-            bottext_apply_overrides($currentLanguageTexts, $lang);
-            customEmojiLabels($savedEmojiLabels);
-            $keyboard_list_text = bottextEditorItemsWithCurrentButtonLabels(
-                $keyboard_list_text,
-                $defaultLanguageTexts,
-                $currentLanguageTexts
-            );
-        }
+    $languageTexts = bottextEditorLanguageTexts($lang);
+    if (is_array($languageTexts)) {
+        $keyboard_list_text = bottextEditorItemsWithCurrentButtonLabels(
+            $keyboard_list_text,
+            $languageTexts['defaults'],
+            $languageTexts['current']
+        );
     }
     $keyboard_text['inline_keyboard'][] = [
         ['text' => ($lang == 'fa' ? "✅" : "") . $textbotlang['bottext']['langs']['fa'], 'callback_data' => "bt_lang:fa"],
@@ -1641,8 +1709,11 @@ function keyboard_list_text($lang)
         ['text' => ($lang == 'zh' ? "✅" : "") . $textbotlang['bottext']['langs']['zh'], 'callback_data' => "bt_lang:zh"],
     ];
     foreach ($keyboard_list_text as $data) {
-        $keyboard_text['inline_keyboard'][] = [['text' => $data['label'], 'callback_data' => "bt_edit|$lang|{$data['key']}"]];
+        $callback = !empty($data['show_current'])
+            ? "bt_details|$lang|{$data['key']}"
+            : "bt_edit|$lang|{$data['key']}";
+        $keyboard_text['inline_keyboard'][] = [['text' => $data['label'], 'callback_data' => $callback]];
     }
     $keyboard_text['inline_keyboard'][] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'bt_close']];
-    return json_encode($keyboard_text);
+    return json_encode($keyboard_text, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }

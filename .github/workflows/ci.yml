@@ -38,7 +38,7 @@ jobs:
       - name: Test premium emoji message-only scope
         run: php tests/bot_text_emoji_scope_test.php
 
-      - name: Test current bot button labels in the text editor
+      - name: Test bot button details and text editor labels
         run: php tests/bot_text_editor_labels_test.php
 
       - name: Lint PHP files
