@@ -34,54 +34,67 @@ return [
                         [
                                 'label' => 'Кнопка: Купить подписку',
                                 'key' => 'textbot.sell',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Мои сервисы',
                                 'key' => 'textbot.purchasedServices',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Продлить сервис',
                                 'key' => 'textbot.extend',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Тест-аккаунт',
                                 'key' => 'textbot.userTest',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Кошелёк и пополнение',
                                 'key' => 'textbot.accountWallet',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Пополнить баланс',
                                 'key' => 'textbot.addBalance',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Тарифы',
                                 'key' => 'textbot.tariffList',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Поддержка',
                                 'key' => 'textbot.support',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Обучение',
                                 'key' => 'textbot.help',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Рефералы',
                                 'key' => 'textbot.affiliates',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Подарочный код',
                                 'key' => 'textbot.discount',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: Колесо удачи',
                                 'key' => 'textbot.wheelLuck',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Кнопка: FAQ',
                                 'key' => 'textbot.faq',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'Сообщение после покупки',

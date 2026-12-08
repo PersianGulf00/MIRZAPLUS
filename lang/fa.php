@@ -34,54 +34,67 @@ return [
                         [
                                 'label' => 'دکمه: خرید اشتراک',
                                 'key' => 'textbot.sell',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: سرویس‌های من',
                                 'key' => 'textbot.purchasedServices',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: تمدید سرویس',
                                 'key' => 'textbot.extend',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: اکانت تست',
                                 'key' => 'textbot.userTest',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: کیف پول و شارژ',
                                 'key' => 'textbot.accountWallet',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: افزایش موجودی',
                                 'key' => 'textbot.addBalance',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: تعرفه‌ها',
                                 'key' => 'textbot.tariffList',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: پشتیبانی',
                                 'key' => 'textbot.support',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: آموزش',
                                 'key' => 'textbot.help',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: زیرمجموعه‌گیری',
                                 'key' => 'textbot.affiliates',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: کد هدیه',
                                 'key' => 'textbot.discount',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: گردونه شانس',
                                 'key' => 'textbot.wheelLuck',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'دکمه: سؤالات متداول',
                                 'key' => 'textbot.faq',
+                                'show_current' => true,
                         ],
                         [
                                 'label' => 'پیام بعد از خرید',

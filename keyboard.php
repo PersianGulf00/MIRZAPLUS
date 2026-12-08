@@ -1,6 +1,7 @@
 <?php
 require_once 'config.php';
 require_once __DIR__ . '/bot_menu_customization.php';
+require_once __DIR__ . '/bot_text_editor.php';
 $setting = config_all('setting');
 $textbotlang = languagechange();
 $botFixedMenuCustomization = normalizeBotFixedMenuCustomization(config_get('setting', 'bot_fixed_menu_customization', null));
@@ -1613,8 +1614,26 @@ $keyboard_stat = json_encode([
 function keyboard_list_text($lang)
 {
     global $textbotlang;
+    if (!in_array($lang, ['fa', 'en', 'ru', 'zh'], true)) {
+        $lang = 'fa';
+    }
     $keyboard_text = ['inline_keyboard' => []];
-    $keyboard_list_text = $textbotlang['bottext']['items'];
+    $keyboard_list_text = $textbotlang['bottext']['items'] ?? [];
+    $languageFile = __DIR__ . '/lang/' . $lang . '.php';
+    if (is_file($languageFile)) {
+        $defaultLanguageTexts = require $languageFile;
+        $currentLanguageTexts = $defaultLanguageTexts;
+        if (is_array($defaultLanguageTexts) && is_array($currentLanguageTexts)) {
+            $savedEmojiLabels = customEmojiLabels();
+            bottext_apply_overrides($currentLanguageTexts, $lang);
+            customEmojiLabels($savedEmojiLabels);
+            $keyboard_list_text = bottextEditorItemsWithCurrentButtonLabels(
+                $keyboard_list_text,
+                $defaultLanguageTexts,
+                $currentLanguageTexts
+            );
+        }
+    }
     $keyboard_text['inline_keyboard'][] = [
         ['text' => ($lang == 'fa' ? "✅" : "") . $textbotlang['bottext']['langs']['fa'], 'callback_data' => "bt_lang:fa"],
         ['text' => ($lang == 'en' ? "✅" : "") . $textbotlang['bottext']['langs']['en'], 'callback_data' => "bt_lang:en"],
