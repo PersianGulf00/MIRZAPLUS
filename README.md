@@ -2,7 +2,7 @@
 
 This repository contains the **MIRZA PLUS** project source and its installation tools. The source archive found in Google Drive was named `MIRZA-PIUS-source.zip` and identifies the edition internally as **MIRZA PIUS**; source branding, code, and license notices have therefore been retained rather than silently rewritten.
 
-**Public project page:** [MIRZA PLUS / MIRZA PIUS — overview and installation](https://persiangulf00.github.io/MIRZAPLUS/)
+**Public project page and installation guides:** [Repository overview](https://github.com/PersianGulf00/MIRZAPLUS) · [راهنمای کامل فارسی](https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.fa.md) · [English guide](https://github.com/PersianGulf00/MIRZAPLUS/blob/main/README.en.md)
 
 **Read the complete guides:** [فارسی — راهنمای کامل](README.fa.md) · [English — full guide](README.en.md)
 
