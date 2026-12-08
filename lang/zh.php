@@ -2446,6 +2446,7 @@ f,n.n2',
                         'reportCron' => '📝 通知报告',
                         'reportNight' => '🌙 夜间报告',
                         'btnDontShowAgain' => '不再显示 ⛓️‍💥',
+                        'btnHideAboutBotNotice' => '不再显示此消息',
                         'btnDonate' => '🔐 购买机器人许可证',
                         'adminMenuHint' => '👇 管理菜单',
                         'msgHidden' => '

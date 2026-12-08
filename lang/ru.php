@@ -2446,6 +2446,7 @@ f,n.n2',
                         'reportCron' => '📝 Отчёты об уведомлениях',
                         'reportNight' => '🌙 Ночной отчёт',
                         'btnDontShowAgain' => 'Больше не показывать ⛓️‍💥',
+                        'btnHideAboutBotNotice' => 'Больше не показывать это сообщение',
                         'btnDonate' => '🔐 Купить лицензию бота',
                         'adminMenuHint' => '👇 Меню администратора',
                         'msgHidden' => '

@@ -29,6 +29,9 @@ jobs:
       - name: Test fixed menu customization
         run: php tests/bot_menu_customization_test.php
 
+      - name: Test admin notice dismissal
+        run: php tests/bot_admin_notice_test.php
+
       - name: Test inline button styles
         run: php tests/bot_button_styles_test.php
 

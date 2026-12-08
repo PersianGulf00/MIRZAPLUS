@@ -1,9 +1,14 @@
 <?php
+require_once __DIR__ . '/bot_admin_notices.php';
 #----------------[  admin section  ]------------------#
 $version = file_get_contents('version');
 $textadmin = ["panel", "/panel", $textbotlang['Admin']['panelAdmin']];
 $text_panel_admin_login_template = sprintf($textbotlang['Admin']['report']['aboutBot'], $version);
-$aboutBotKeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['Admin']['report']['btnDonate'], 'url' => 'https://t.me/VPNSTOREP']]]]);
+$aboutBotNoticeHidden = botAdminAboutBotNoticeHidden($user ?? null);
+$aboutBotKeyboard = json_encode(
+    botAdminAboutBotNoticeMarkup($textbotlang['Admin']['report']),
+    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+);
 
 if (!in_array($from_id, $admin_ids))
     return;
@@ -85,7 +90,7 @@ if ($adminrulecheck['rule'] != "administrator") {
         $textbotlang['Admin']['backMenuBtn'],
         $textbotlang['Admin']['btnKeyboard']['manageUser'],
     ]);
-    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
+    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "hide_about_bot_notice", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
     $limitedRoleCallbackPrefixes = [
         "Confirm_pay_", "Response_", "acceptblock_", "addbalamceuser_", "addbalanceuser_", "affiliates-", "agenttypshowlist_",
         "banuserlist_", "blockuserfake_", "carduserhide-", "changeloclimitbyuser_", "changestatusadmin_", "confirmaccountdisableadmin_",
@@ -132,7 +137,9 @@ if ($datain == "paygwback") {
     activecron();
     $text_admin = sprintf($text_panel_admin_login_template, $version, $version_mini_app);
     sendmessage($from_id, $textbotlang['Admin']['report']['adminMenuHint'], $keyboardadmin, 'HTML');
-    sendmessage($from_id, $text_admin, $aboutBotKeyboard, 'HTML');
+    if (!$aboutBotNoticeHidden) {
+        sendmessage($from_id, $text_admin, $aboutBotKeyboard, 'HTML');
+    }
     $miniAppInstructionHidden = isset($user['hide_mini_app_instruction']) ? (string) $user['hide_mini_app_instruction'] : '0';
     if ($miniAppInstructionHidden !== '1') {
         $miniAppInstructionKeyboard = json_encode([
@@ -152,7 +159,9 @@ if ($datain == "paygwback") {
     $version_mini_app = file_get_contents('app/version');
     $text_admin = sprintf($text_panel_admin_login_template, $version, $version_mini_app);
     sendmessage($from_id, $textbotlang['Admin']['report']['adminMenuHint'], $keyboardadmin, 'HTML');
-    sendmessage($from_id, $text_admin, $aboutBotKeyboard, 'HTML');
+    if (!$aboutBotNoticeHidden) {
+        sendmessage($from_id, $text_admin, $aboutBotKeyboard, 'HTML');
+    }
     step('home', $from_id);
     return;
 } elseif ($datain == "hide_mini_app_instruction") {
@@ -164,6 +173,20 @@ if ($datain == "paygwback") {
     }
     $confirmationKeyboard = json_encode(['inline_keyboard' => []]);
     $confirmationText = $miniAppInstructionText . $textbotlang['Admin']['report']['msgHidden'];
+    Editmessagetext($from_id, $message_id, $confirmationText, $confirmationKeyboard, 'HTML');
+    return;
+} elseif ($datain == "hide_about_bot_notice") {
+    if (!in_array($from_id, $admin_ids))
+        return;
+    if (($user['hide_about_bot_notice'] ?? '0') !== '1') {
+        update("user", "hide_about_bot_notice", "1", "id", $from_id);
+        $user['hide_about_bot_notice'] = '1';
+    }
+    if (!empty($callback_query_id)) {
+        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id]);
+    }
+    $confirmationKeyboard = json_encode(['inline_keyboard' => []]);
+    $confirmationText = $text_panel_admin_login_template . $textbotlang['Admin']['report']['msgHidden'];
     Editmessagetext($from_id, $message_id, $confirmationText, $confirmationKeyboard, 'HTML');
     return;
 } elseif ($text == $textbotlang['Admin']['backMenuBtn']) {
