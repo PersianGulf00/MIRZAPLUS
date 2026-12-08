@@ -1,6 +1,6 @@
 # English guide — MIRZA PLUS / MIRZA PIUS
 
-> The file found in Google Drive was `MIRZA-PIUS-source.zip`; the source calls this edition **MIRZA PIUS**. I have kept its internal branding, paths, and license notices rather than silently rewriting them. The current `version` file says `0.9.14`.
+> The file found in Google Drive was `MIRZA-PIUS-source.zip`; the source calls this edition **MIRZA PIUS**. I have kept its internal branding, paths, and license notices rather than silently rewriting them. The current `version` file says `0.9.15`.
 
 ## Overview and features
 
@@ -71,9 +71,9 @@ After installation, run `mirza` as root to open the management menu. The officia
 
 ## Updates and releases
 
-- **VPS:** after publishing a new version, use the `Update` menu or run `mirza update --channel release` as root. From an unprivileged shell, prefix the command with `sudo`. For an exact tag, use `mirza update --version 0.9.14`. Back up the database and required files first; the official repository is selected by default.
+- **VPS:** after publishing a new version, use the `Update` menu or run `mirza update --channel release` as root. From an unprivileged shell, prefix the command with `sudo`. For an exact tag, use `mirza update --version 0.9.15`. Back up the database and required files first; the official repository is selected by default.
 - **Shared hosting:** download the hosting bundle for the same tag from Releases. Back up the live `config.php`, database, `storage/`, and custom assets first. Extract the bundle outside the live document root; replace application files without overwriting `config.php` or runtime data, then follow the database-migration instructions for that Release. This source does not document an automatic shared-host web updater; review release notes and schema changes before applying an update.
-- For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.14`). Pushing the matching tag runs the Release workflow, which publishes a hosting bundle with the release.
+- For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.15`). Pushing the matching tag runs the Release workflow, which publishes a hosting bundle with the release.
 
 ## Bot text and button customization
 
@@ -92,6 +92,7 @@ After installation, run `mirza` as root to open the management menu. The officia
 ## Troubleshooting
 
 - **VPS apt/dpkg lock error:** do not start another apt command or delete lock files. If the installer offers Retry, wait for the active apt/dpkg process to finish first, then retry. The installer waits up to five minutes for active package-manager jobs, checks again when Retry is selected, and does not change repository mirrors for a lock error.
+- **Installer stuck at “Waiting for package manager”:** before 0.9.15, Linux's 15-character process-name limit could make `unattended-upgrade-shutdown --wait-for-signal` look like a real upgrade. Press `Q` to exit the old run, then repeat the quick-install command above so it downloads the fixed installer and resumes saved state. Do not kill the process or delete lock files; if a real lock owner is active, wait for it to finish.
 - **PHP/version/extension check fails:** enable the required PHP version/extensions in the host control panel, then rerun the installer checks.
 - **Database connection fails:** verify the host, database name, control-panel username prefix, password, and grants.
 - **Webhook cannot be set:** check DNS, valid SSL, port 443, the bot token, and that the app is installed at the domain root. Telegram webhooks require HTTPS.
