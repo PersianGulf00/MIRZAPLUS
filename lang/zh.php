@@ -6,12 +6,23 @@ return [
                 'open_button' => '📝 编辑机器人文本',
                 'home_text' => '📝 <b>编辑机器人文本</b>
 
-选择你想修改的文本。
+选择要编辑的消息文本，或查看按钮详情。
 🟢 表示已自定义。
 当前语言：<b>{lang}</b>',
                 'btn_close' => '❌ 关闭',
                 'reset_hint' => '♻️ 如需将此文本恢复为默认，请发送 <b>0</b>。',
                 'premium_emoji_hint' => '✨ 此提示仅适用于消息正文：请从 Telegram 表情面板中选择高级表情并直接发送，不适用于按钮文字。',
+                'button_details_title' => '按钮详情',
+                'button_action_label' => '功能',
+                'button_name_label' => '当前名称',
+                'button_color_label' => '按钮颜色',
+                'button_color_unavailable' => '普通 Telegram 键盘不支持自定义颜色',
+                'button_color_default' => 'Telegram 默认',
+                'button_color_primary' => '🔵 蓝色',
+                'button_color_success' => '🟢 绿色',
+                'button_color_danger' => '🔴 红色',
+                'edit_button_text' => '✏️ 编辑按钮文字',
+                'button_details_back' => '↩️ 返回列表',
                 'msg_reset_done' => '✅ 此文本已恢复为默认。',
                 'msg_session' => '⛔️ 会话已过期，请重新打开。',
                 'msg_empty' => '⛔️ 文本为空。请重新发送或点击「关闭」。',

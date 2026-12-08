@@ -9625,8 +9625,31 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['bottext']['msg_closed'], null, 'HTML');
 } elseif (preg_match('/bt_lang:(.*)/', $datain, $dataget)) {
     $lang = $dataget[1];
-    $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $bt_lang]);
+    if (!in_array($lang, ['fa', 'en', 'ru', 'zh'], true)) {
+        $lang = 'fa';
+    }
+    $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang]);
     Editmessagetext($from_id, $message_id, $bt_home, keyboard_list_text($lang));
+} elseif (preg_match('/^bt_details\|([^|]+)\|(.+)$/', $datain, $dataget)) {
+    $bt_lang = $dataget[1];
+    $bt_key = $dataget[2];
+    if (!in_array($bt_lang, ['fa', 'en', 'ru', 'zh'], true)) {
+        $bt_lang = 'fa';
+    }
+    $bt_details = keyboard_text_button_details($bt_lang, $bt_key);
+    if (is_array($bt_details)) {
+        Editmessagetext($from_id, $message_id, $bt_details['text'], $bt_details['keyboard'], 'HTML');
+    } else {
+        $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$bt_lang] ?? $bt_lang]);
+        Editmessagetext($from_id, $message_id, $bt_home, keyboard_list_text($bt_lang));
+    }
+} elseif (preg_match('/^bt_list\|([^|]+)$/', $datain, $dataget)) {
+    $bt_lang = $dataget[1];
+    if (!in_array($bt_lang, ['fa', 'en', 'ru', 'zh'], true)) {
+        $bt_lang = 'fa';
+    }
+    $bt_home = strtr($textbotlang['bottext']['home_text'], ['{lang}' => $textbotlang['bottext']['langs'][$bt_lang] ?? $bt_lang]);
+    Editmessagetext($from_id, $message_id, $bt_home, keyboard_list_text($bt_lang));
 } elseif (preg_match('/^bt_edit\|([^|]+)\|(.+)$/', $datain, $dataget)) {
     $bt_lang = $dataget[1];
     $bt_key = $dataget[2];
@@ -9637,7 +9660,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     if (in_array($bt_key, bottextPremiumEmojiMessageKeys(), true)) {
         $bt_edit_prompt .= "\n\n" . $textbotlang['bottext']['premium_emoji_hint'];
     }
-    sendmessage($from_id, $bt_edit_prompt, $backadmin, 'HTML');
+    Editmessagetext($from_id, $message_id, $bt_edit_prompt, $backadmin, 'HTML');
     savedata("clear", "bt_lang", $bt_lang);
     savedata("save", "bt_key", $bt_key);
     step("get_new_text", $from_id);

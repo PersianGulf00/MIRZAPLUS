@@ -6,12 +6,23 @@ return [
                 'open_button' => '📝 Edit bot texts',
                 'home_text' => '📝 <b>Edit bot texts</b>
 
-Pick the text you want to change.
+Choose a message to edit or a button to view its details.
 🟢 means it is already customized.
 Current language: <b>{lang}</b>',
                 'btn_close' => '❌ Close',
                 'reset_hint' => '♻️ To restore this text to its default, send <b>0</b>.',
                 'premium_emoji_hint' => '✨ For message text only, choose a premium emoji from Telegram’s emoji panel and send it directly; this does not apply to button labels.',
+                'button_details_title' => 'Button details',
+                'button_action_label' => 'Action',
+                'button_name_label' => 'Current name',
+                'button_color_label' => 'Button color',
+                'button_color_unavailable' => 'Not configurable on a standard Telegram keyboard',
+                'button_color_default' => 'Telegram default',
+                'button_color_primary' => '🔵 Blue',
+                'button_color_success' => '🟢 Green',
+                'button_color_danger' => '🔴 Red',
+                'edit_button_text' => '✏️ Edit button text',
+                'button_details_back' => '↩️ Back to list',
                 'msg_reset_done' => '✅ This text has been restored to its default.',
                 'msg_session' => '⛔️ Session expired. Please open it again.',
                 'msg_empty' => '⛔️ The text is empty. Send it again or tap «Close».',
