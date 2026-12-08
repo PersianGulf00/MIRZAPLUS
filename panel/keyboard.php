@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/inc/config.php';
 require_once __DIR__ . '/inc/icons.php';
+require_once dirname(__DIR__) . '/bot_menu_customization.php';
 require_auth();
 setcookie('XSRF-TOKEN', csrf_token(), [
     'path' => '/',
@@ -38,6 +39,13 @@ if ($method == "POST" && is_array($keyboard)) {
     }
     $keyboardmain = ['keyboard' => $keyboard];
     config_set('setting', "keyboardmain", json_encode($keyboardmain));
+    $fixedMenuCustomization = normalizeBotFixedMenuCustomization(config_get('setting', 'bot_fixed_menu_customization', null));
+    $customerMenuSettings = botFixedMenuSettingsFor($fixedMenuCustomization, 'customer');
+    if (!empty($customerMenuSettings['layout'])) {
+        $customerMenuSettings['layout'] = botFixedMenuCustomerRowsFromKeyboardConfig($keyboardmain);
+        $fixedMenuCustomization['menus']['customer'] = $customerMenuSettings;
+        config_set('setting', 'bot_fixed_menu_customization', json_encode($fixedMenuCustomization, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
     echo json_encode(['ok' => true]);
     exit;
 } else {
@@ -46,6 +54,13 @@ if ($method == "POST" && is_array($keyboard)) {
     if ($action === "reaset") {
         csrf_check_get();
         config_set('setting', "keyboardmain", $keyboardmain);
+        $fixedMenuCustomization = normalizeBotFixedMenuCustomization(config_get('setting', 'bot_fixed_menu_customization', null));
+        $customerMenuSettings = botFixedMenuSettingsFor($fixedMenuCustomization, 'customer');
+        if (!empty($customerMenuSettings['layout'])) {
+            $customerMenuSettings['layout'] = [];
+            $fixedMenuCustomization['menus']['customer'] = $customerMenuSettings;
+            config_set('setting', 'bot_fixed_menu_customization', json_encode($fixedMenuCustomization, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        }
         header('Location: keyboard.php');
         exit;
     }

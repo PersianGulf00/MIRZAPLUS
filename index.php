@@ -56,6 +56,10 @@ if (isset($chat_member))
     return;
 $first_name = sanitizeUserName($first_name);
 $setting = config_all('setting');
+$botFixedMenuCustomization = normalizeBotFixedMenuCustomization($setting['bot_fixed_menu_customization'] ?? null);
+if (empty($datain)) {
+    $text = botFixedMenuNormalizeIncomingText($text, $textbotlang, $botFixedMenuCustomization, $adminrulecheck['rule'] ?? '');
+}
 $ManagePanel = new ManagePanel();
 $keyboard_check = json_decode($setting['keyboardmain'], true);
 if (is_array($keyboard_check) && preg_match('/[\x{600}-\x{6FF}\x{FB50}-\x{FDFF}]/u', $keyboard_check['keyboard'][0][0]['text'])) {

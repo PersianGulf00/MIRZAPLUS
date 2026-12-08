@@ -45,6 +45,7 @@ $settingValues = [
     'Debtsettlement' => '0',
     'Dice' => '0',
     'keyboardmain' => '{"keyboard":[[{"text":"text_sell"},{"text":"text_extend"}],[{"text":"text_usertest"},{"text":"text_wheel_luck"}],[{"text":"text_Purchased_services"},{"text":"accountwallet"}],[{"text":"text_affiliates"},{"text":"text_Tariff_list"}],[{"text":"text_support"},{"text":"text_help"}],[{"text":"text_agentpanel"},{"text":"text_requestagent"}]]}',
+    'bot_fixed_menu_customization' => '{"menus":{}}',
     'statusnoteforf' => '0',
     'statuscopycart' => '0',
     'timeauto_not_verify' => '1',
