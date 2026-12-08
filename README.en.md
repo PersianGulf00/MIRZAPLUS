@@ -48,27 +48,38 @@ If the host cannot remove the `install` directory automatically, remove it manua
 
 ## Quick install on a dedicated VPS
 
-**Run this only after these changes have been merged into the default `main` branch and the repository is publicly readable.** The VPS installer downloads code from public GitHub URLs; private-repository authentication is not implemented in the installer.
+The public `main` branch is ready for installation. Run this on a fresh, dedicated Debian/Ubuntu VPS as root. **Git is not required**; the bootstrap only needs `curl` or `wget`. The installer downloads its source from public GitHub URLs, so private-repository authentication is not implemented.
 
 ```bash
-git clone https://github.com/PersianGulf00/MIRZAPLUS.git
-cd MIRZAPLUS
-sudo env MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS bash install.sh install --channel auto
+if command -v curl >/dev/null 2>&1; then
+  curl -fsSL https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh -o /tmp/mirzaplus-install.sh
+elif command -v wget >/dev/null 2>&1; then
+  wget -qO /tmp/mirzaplus-install.sh https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh
+else
+  echo "Install curl or wget after any active apt job finishes."
+  exit 1
+fi && MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS bash /tmp/mirzaplus-install.sh install --channel auto
 ```
 
 Follow the interactive prompts, choose the stable release, and enter the domain, bot, and database details. If no version tag exists, the installer's `auto` channel falls back to the `main` branch source. **Do not put the bot token or passwords on the command line**; enter them only through the interactive prompts.
 
 The script runs as root, installs/changes system packages, configures Apache and MySQL, requests domain SSL, and places the application under `/var/www/html/mirza-pius`. Do not run it on shared hosting, a server with other websites, or a system containing important data. Take a full snapshot/backup first.
 
-After installation, `sudo mirza` opens the management menu. To let source-download/update options find the GitHub repository, pass the repository setting too, for example `sudo env MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS mirza`. The menu includes options such as updating, renewing SSL, and backing up the database.
+After installation, run `mirza` as root to open the management menu. For an unprivileged shell, use `sudo env MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS mirza`. The repository setting is also needed for source-download/update options. The menu includes options such as updating, renewing SSL, and backing up the database.
 
 > **Critical warning about Remove:** the `install.sh` removal option does not only delete the bot. Its code purges Apache/MySQL packages and services, removes database paths including `/var/lib/mysql`, and later deletes `/var/www/html` entirely. This can destroy every website and database on the machine. Never use `remove` or menu option 3 on a shared/multi-site server. Before any removal, take independent backups of all data and review the script.
 
 ## Updates and releases
 
-- **VPS:** after publishing a new version, use the `Update` menu or `sudo env MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS mirza update --channel release`. Back up the database and any required files before updating.
+- **VPS:** after publishing a new version, use the `Update` menu or, as root, `MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS mirza update --channel release`. From an unprivileged shell, prefix it with `sudo env`. Back up the database and required files first.
 - **Shared hosting:** download the hosting bundle for the same tag from Releases. Back up the live `config.php`, database, `storage/`, and custom assets first. Extract the bundle outside the live document root; replace application files without overwriting `config.php` or runtime data, then follow the database-migration instructions for that Release. This source does not document an automatic shared-host web updater; review release notes and schema changes before applying an update.
 - For a release, update the `version` file to the tested version, commit it, then push a matching tag (for example, `0.9.5`). The Release workflow runs for tags. No ready-made Release bundle was present at the time this source was imported.
+
+## Bot text and button customization
+
+- Premium emoji are supported in the editable bot message text. Send an emoji directly through the bot's Telegram text editor to capture its custom ID, or use the web admin's **Bot Texts** editor to insert `<tg-emoji emoji-id="ID">✨</tg-emoji>` with a numeric ID. This workflow is for message text only, not button labels or Mini App content. If Telegram rejects a custom emoji, its regular fallback is sent.
+- The **Button Styles** panel supports a default style plus exact-label overrides for Telegram inline buttons. Telegram offers only its fixed blue, green, and red styles here; arbitrary HEX colors and Reply Keyboard button colors are not exposed by the Bot API.
+- The customer Mini App's HTML buttons are separate from Telegram chat buttons.
 
 ## Security and backups
 
@@ -80,6 +91,7 @@ After installation, `sudo mirza` opens the management menu. To let source-downlo
 
 ## Troubleshooting
 
+- **VPS apt/dpkg lock error:** do not start another apt command or delete lock files. If the installer offers Retry, wait for the active apt/dpkg process to finish first, then retry. The installer waits up to five minutes for active package-manager jobs, checks again when Retry is selected, and does not change repository mirrors for a lock error.
 - **PHP/version/extension check fails:** enable the required PHP version/extensions in the host control panel, then rerun the installer checks.
 - **Database connection fails:** verify the host, database name, control-panel username prefix, password, and grants.
 - **Webhook cannot be set:** check DNS, valid SSL, port 443, the bot token, and that the app is installed at the domain root. Telegram webhooks require HTTPS.

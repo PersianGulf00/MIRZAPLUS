@@ -6,15 +6,28 @@ This repository contains the **MIRZA PLUS** project source and its installation 
 
 ## Quick overview
 
-MIRZA PIUS is a PHP Telegram bot for VPN subscription sales and management, with a customer Mini App, web administration panel, VPN-panel integrations, payment adapters, and scheduled jobs. The imported source reports version `0.9.4` in `version`.
+MIRZA PIUS is a PHP Telegram bot for VPN subscription sales and management, with a customer Mini App, web administration panel, VPN-panel integrations, payment adapters, and scheduled jobs. The current release version is tracked in the `version` file.
 
 - **Persian:** [ویژگی‌ها، پیش‌نیازها، نصب VPS و هاست، تنظیمات، به‌روزرسانی و عیب‌یابی](README.fa.md)
 - **English:** [Features, requirements, VPS and shared-host installation, configuration, updates, and troubleshooting](README.en.md)
 
 ## Installation at a glance
 
-- **Fresh Debian/Ubuntu VPS:** after this branch has been merged into the public `main` branch, clone the repository and run the included root-level `install.sh`. See the VPS safety notes in either guide first.
+- **Fresh Debian/Ubuntu VPS:** no Git clone is required. Download the public `install.sh` from `main` and run it as root; it installs the server dependencies and application. Read the VPS safety notes in either guide first.
 - **cPanel / DirectAdmin / Plesk:** use a hosting bundle named `mirza-pius-host-<tag>.zip` from GitHub Releases. The included GitHub Actions workflow creates that bundle when a version tag is pushed. The repository's ordinary **Code → Download ZIP** archive does not include Composer's `vendor/` dependencies.
+
+Quick VPS bootstrap (as root; `curl` or `wget` must be available):
+
+```bash
+if command -v curl >/dev/null 2>&1; then
+  curl -fsSL https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh -o /tmp/mirzaplus-install.sh
+elif command -v wget >/dev/null 2>&1; then
+  wget -qO /tmp/mirzaplus-install.sh https://raw.githubusercontent.com/PersianGulf00/MIRZAPLUS/main/install.sh
+else
+  echo "Install curl or wget after any active apt job finishes."
+  exit 1
+fi && MIRZA_PIUS_GITHUB_REPO=PersianGulf00/MIRZAPLUS bash /tmp/mirzaplus-install.sh install --channel auto
+```
 
 > **Important:** the source's `remove` installer option is destructive: it can purge Apache/MySQL, delete `/var/lib/mysql`, and remove `/var/www/html`. Do not use it on a shared or multi-site server. Read the full installation guide and back up first.
 

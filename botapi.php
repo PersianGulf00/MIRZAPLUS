@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/bot_button_styles.php';
 function isTelegramChatIdEmpty($chat_id): bool
 {
     if ($chat_id === null || $chat_id === false) {
@@ -153,7 +154,7 @@ function customEmojiBlocked($token = null, $block = false)
     }
     return $state[$key];
 }
-function telegram($method, $datas = [], $token = null, $allowEmojiFallback = true)
+function telegram($method, $datas = [], $token = null, $allowEmojiFallback = true, $allowButtonStyleFallback = true)
 {
     global $APIKEY;
 
@@ -172,6 +173,15 @@ function telegram($method, $datas = [], $token = null, $allowEmojiFallback = tru
 
     if (isset($datas['message_thread_id']) && intval($datas['message_thread_id']) <= 0) {
         unset($datas['message_thread_id']);
+    }
+
+    $buttonStyleFallbackPayload = false;
+    if ($allowButtonStyleFallback && isset($datas['reply_markup']) && is_string($datas['reply_markup'])) {
+        $styleConfig = function_exists('config_get')
+            ? config_get('setting', 'inline_button_styles', null)
+            : null;
+        $datas['reply_markup'] = applyBotInlineButtonStyles($datas['reply_markup'], $styleConfig);
+        $buttonStyleFallbackPayload = stripBotInlineButtonStyles($datas['reply_markup']) !== $datas['reply_markup'];
     }
 
     $premiumEmojiPayload = null;
@@ -234,14 +244,19 @@ function telegram($method, $datas = [], $token = null, $allowEmojiFallback = tru
                 || str_contains($description, 'message to delete not found')
                 || str_contains($description, 'chat not found')
             ));
-        if ($allowEmojiFallback && $errorCode === 400 && !$silent && is_array($premiumEmojiPayload)) {
-            $retry = telegram($method, stripCustomEmojiPayload($premiumEmojiPayload), $token, false);
-            $emojiRejected = stripos($description, 'emoji') !== false
-                || stripos($description, 'entit') !== false;
-            if ($emojiRejected && (!isset($retry['ok']) || $retry['ok'])) {
+        $emojiRejected = stripos($description, 'emoji') !== false
+            || stripos($description, 'entit') !== false;
+        if ($allowEmojiFallback && $errorCode === 400 && !$silent && $emojiRejected && is_array($premiumEmojiPayload)) {
+            $retry = telegram($method, stripCustomEmojiPayload($premiumEmojiPayload), $token, false, $allowButtonStyleFallback);
+            if (!isset($retry['ok']) || $retry['ok']) {
                 customEmojiBlocked($token, true);
             }
             return $retry;
+        }
+        if ($allowButtonStyleFallback && $errorCode === 400 && stripos($description, 'style') !== false && $buttonStyleFallbackPayload) {
+            $retryData = $datas;
+            $retryData['reply_markup'] = stripBotInlineButtonStyles($retryData['reply_markup']);
+            return telegram($method, $retryData, $token, $allowEmojiFallback, false);
         }
         if (!$silent) {
             error_log(json_encode($decodedResponse));

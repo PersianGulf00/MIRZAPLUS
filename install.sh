@@ -8,9 +8,14 @@ fi
 # Debian minimal images (13 in particular) ship neither curl nor wget; the
 # self-update below needs one of them before anything else can run.
 if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
-    apt-get update -o DPkg::Lock::Timeout=180 >/dev/null 2>&1
-    apt-get install -y -o DPkg::Lock::Timeout=180 curl ca-certificates >/dev/null 2>&1 \
-        || { echo -e "\033[31m[ERROR]\033[0m Neither curl nor wget is available and apt install failed. Install curl manually and re-run."; exit 1; }
+    if ! apt-get update -o DPkg::Lock::Timeout=60 >/dev/null 2>&1; then
+        echo -e "\033[31m[ERROR]\033[0m Cannot refresh apt to install curl. Wait for any active apt/dpkg job to finish; do not delete lock files, then re-run."
+        exit 1
+    fi
+    if ! DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Lock::Timeout=60 curl ca-certificates >/dev/null 2>&1; then
+        echo -e "\033[31m[ERROR]\033[0m Neither curl nor wget is available and apt could not install curl. Resolve any apt/dpkg issue, then re-run."
+        exit 1
+    fi
 fi
 
 INSTALL_LOG="/tmp/mirza_install.log"
@@ -44,7 +49,7 @@ _bar() {
 # Keeps the per-step bar and the overall ETA in sync.
 _step_eta() {
     case "$1" in
-        "Preparing package manager"*)        echo 5  ;;
+        "Waiting for package manager"*)       echo 30 ;;
         "Adding PHP repository"*|"Retrying PHP repository"*) echo 15 ;;
         "Updating & upgrading"*|"Re-running system update"*) echo 120 ;;
         "Installing base tools"*)            echo 25 ;;
@@ -193,8 +198,10 @@ show_step_error() {
     lines=$(tr '\r' '\n' < "$INSTALL_LOG" 2>/dev/null | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' \
         | grep -iE '^(E:|W:|error|fatal|dpkg: error)|failed' | tail -n 4)
     [ -z "$lines" ] && lines=$(tr '\r' '\n' < "$INSTALL_LOG" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -n 4)
-    if grep -qiE 'Could not get lock|dpkg frontend lock|dpkg was interrupted' "$INSTALL_LOG" 2>/dev/null; then
-        hint="Another apt or dpkg process is running, or one was interrupted. Wait a minute and retry."
+    if grep -qiE 'Could not get lock|Unable to acquire.*(lock|dpkg)|dpkg frontend lock' "$INSTALL_LOG" 2>/dev/null; then
+        hint="An apt/dpkg job still owns the lock. Wait for it to finish; do not delete lock files or start another apt command, then retry."
+    elif grep -qi 'dpkg was interrupted' "$INSTALL_LOG" 2>/dev/null; then
+        hint="dpkg was previously interrupted. Retry lets the installer wait for active package jobs and repair dpkg before continuing."
     elif grep -qiE 'No space left on device' "$INSTALL_LOG" 2>/dev/null; then
         hint="The disk is full. Free some space and retry."
     elif grep -qiE 'Temporary failure resolving|Could not resolve|Network is unreachable|Connection timed out|Failed to connect' "$INSTALL_LOG" 2>/dev/null; then
@@ -432,33 +439,52 @@ has_resumable_state() {
 state_clear() { rm -f "$STATE_FILE" 2>/dev/null; }
 
 # ── apt/dpkg recovery ────────────────────────────────────────
-# A previous interrupted apt run (or Ubuntu's background
-# unattended-upgrades) can hold the dpkg lock, making the next
-# apt command hang forever. This waits for any LIVE apt to finish,
-# clears locks left by a DEAD process, then repairs dpkg state.
+# Never unlink apt/dpkg lock files or terminate a package-manager process.
+# Stop only the timers that could start a *new* background upgrade, then wait
+# for any active owner to finish before repairing dpkg state.
+apt_process_pids() {
+    pgrep -x 'apt|apt-get|dpkg|unattended-upgr|unattended-upgrade|apt.systemd.dai' 2>/dev/null || true
+}
+export -f apt_process_pids
+
 apt_recover() {
-    local i=0
-    # 1) If a real apt/dpkg is running (e.g. unattended-upgrades), wait for it
-    if pgrep -x 'apt|apt-get|dpkg|unattended-upgr' >/dev/null 2>&1; then
-        echo "Another apt/dpkg process is running; waiting up to 3 minutes for it to finish..."
-        while pgrep -x 'apt|apt-get|dpkg|unattended-upgr' >/dev/null 2>&1; do
-            sleep 3; i=$((i + 1)); [ "$i" -ge 60 ] && break
-        done
+    local waited=0 wait_limit=300 interval=5 pids
+
+    # Prevent a timer from starting another upgrade while this installer runs.
+    systemctl stop apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1 || true
+
+    pids="$(apt_process_pids)"
+    if [ -n "$pids" ]; then
+        echo "An apt/dpkg job is already running (PID(s): $(tr '\n' ' ' <<< "$pids")). Waiting up to 5 minutes; it will not be killed."
     fi
-    # 2) Disable Ubuntu auto-update timers during install so they cannot re-grab the lock
-    systemctl stop apt-daily.service apt-daily-upgrade.service \
-        unattended-upgrades.service >/dev/null 2>&1
-    systemctl stop apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1
-    # 3) No live holder now -> remove stale locks left by the crashed run
-    if ! pgrep -x 'apt|apt-get|dpkg|unattended-upgr' >/dev/null 2>&1; then
-        rm -f /var/lib/apt/lists/lock /var/cache/apt/archives/lock \
-              /var/lib/dpkg/lock /var/lib/dpkg/lock-frontend 2>/dev/null
-    fi
-    # 4) Repair any half-configured packages from the interruption
-    DEBIAN_FRONTEND=noninteractive dpkg --configure -a >/dev/null 2>&1
-    return 0
+
+    while [ -n "$pids" ]; do
+        if [ "$waited" -ge "$wait_limit" ]; then
+            echo "Timed out waiting for the dpkg frontend lock. Still-running PID(s): $(tr '\n' ' ' <<< "$pids"). No lock files were removed; let that package-manager job finish, then retry."
+            return 1
+        fi
+        if [ "$waited" -gt 0 ] && [ $((waited % 30)) -eq 0 ]; then
+            echo "Still waiting for apt/dpkg (${waited}s elapsed); PID(s): $(tr '\n' ' ' <<< "$pids")."
+        fi
+        sleep "$interval"
+        waited=$((waited + interval))
+        pids="$(apt_process_pids)"
+    done
+
+    # The kernel releases locks when their owner exits; stale lock files are
+    # harmless and must not be deleted. Repair only after no owner is running.
+    DEBIAN_FRONTEND=noninteractive dpkg --configure -a
 }
 export -f apt_recover
+
+# Re-check just before the slow system update and on Retry. This avoids making
+# the user wait for apt's lock timeout when an unattended job started meanwhile.
+apt_update_upgrade() {
+    apt_recover || return $?
+    apt-get update --allow-releaseinfo-change -o DPkg::Lock::Timeout=60 \
+        && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -o DPkg::Lock::Timeout=60
+}
+export -f apt_update_upgrade
 
 OS_ID=""; OS_VERSION_ID=""; OS_CODENAME=""; OS_PRETTY=""
 detect_os() {
@@ -979,11 +1005,12 @@ export -f repair_mysql
 
 
 install_pause() {
-    local where="$1" choice retry=0
+    local where="$1" choice retry=0 quoted_repo
     [ "${LAST_STEP_RC:-0}" -ne 0 ] && [ -n "$LAST_STEP_CMD" ] && retry=1
     while true; do
         echo ""
-        printf " ${C_OK}●${CR} ${C_DIM}Completed steps are saved. Nothing has to run twice.${CR}\n\n"
+        printf " ${C_OK}●${CR} ${C_DIM}Inputs and completed phases are saved.${CR}\n"
+        printf "   ${C_DIM}Retry reruns the failed command; quitting may restart the current phase.${CR}\n\n"
         if [ "$retry" = 1 ]; then
             printf "   ${C_KEY}[R]${CR} Retry    ${C_KEY}[L]${CR} Show full log    ${C_KEY}[Q]${CR} Quit and resume later\n\n"
             printf " ${C_PROMPT}❯${CR} Choose ${C_DIM}[R/l/q]${CR}: "
@@ -1010,8 +1037,13 @@ install_pause() {
     echo ""
     _drule
     printf " ${C_WARN}●${CR} ${C_TITLE}Installation paused${CR} ${C_DIM}(%s)${CR}\n" "$where"
-    printf " ${C_TXT}Run it again to continue from this step:${CR} ${C_KEY}mirza install${CR}\n"
-    printf " ${C_DIM}Values you already entered (domain, token, ...) will not be asked again.${CR}\n"
+    printf " ${C_TXT}Completed phases and saved values are preserved; the current incomplete phase may repeat.${CR}\n"
+    if [ -n "$GIT_REPO" ]; then
+        printf -v quoted_repo '%q' "$GIT_REPO"
+        printf " ${C_TXT}Resume with:${CR} ${C_KEY}MIRZA_PIUS_GITHUB_REPO=%s mirza install --channel auto${CR}\n" "$quoted_repo"
+    else
+        printf " ${C_TXT}Resume with:${CR} ${C_KEY}MIRZA_PIUS_GITHUB_REPO=owner/repo mirza install --channel auto${CR}\n"
+    fi
     _drule
     echo ""
     exit 1
@@ -2185,8 +2217,8 @@ function install_bot() {
         install_banner
         phase_header DEPS "Packages"
 
-        run_step "Preparing package manager (clearing stale apt locks)" "apt_recover" \
-            || { show_step_error; install_pause "Preparing package manager"; }
+        run_step "Waiting for package manager" "apt_recover" \
+            || { show_step_error; install_pause "Waiting for package manager"; }
 
         if ! run_step "Adding PHP repository" "setup_php_repo"; then
             if ! run_step "Retrying PHP repository with locale override" "LC_ALL=C.UTF-8 setup_php_repo"; then
@@ -2195,10 +2227,17 @@ function install_bot() {
             fi
         fi
 
-        if ! run_step "Updating & upgrading system packages" "apt-get update --allow-releaseinfo-change -o DPkg::Lock::Timeout=180 && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -o DPkg::Lock::Timeout=180"; then
+        if ! run_step "Updating & upgrading system packages" "apt_update_upgrade"; then
+            # Package-manager locks/interruption are not mirror/DNS failures.
+            if grep -qiE 'Could not get lock|Unable to acquire.*(lock|dpkg)|dpkg frontend lock|dpkg was interrupted' "$INSTALL_LOG" 2>/dev/null; then
+                echo -e "\e[93mAPT reported a package-manager lock/interruption error. Mirror changes cannot fix this; skipping mirror changes. Resolve the apt/dpkg job, then retry.\033[0m"
+                show_step_error
+                install_pause "System update/upgrade (package manager busy)"
+            fi
+
             echo -e "\e[93mUpdate/upgrade failed. Attempting to fix using alternative mirrors...\033[0m"
             if fix_update_issues; then
-                if ! run_step "Re-running system update after mirror fix" "apt-get update --allow-releaseinfo-change -o DPkg::Lock::Timeout=180 && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -o DPkg::Lock::Timeout=180"; then
+                if ! run_step "Re-running system update after mirror fix" "apt_update_upgrade"; then
                     show_step_error
                     install_pause "System update/upgrade"
                 fi
