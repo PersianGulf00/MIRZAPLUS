@@ -24,7 +24,12 @@ jobs:
         run: composer validate --no-check-publish
 
       - name: Check installer shell syntax
-        run: bash -n install.sh
+        run: |
+          bash -n install.sh
+          bash -n tests/apt_process_pids_test.sh
+
+      - name: Test APT process detection
+        run: bash tests/apt_process_pids_test.sh
 
       - name: Test fixed menu customization
         run: php tests/bot_menu_customization_test.php

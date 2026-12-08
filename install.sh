@@ -444,7 +444,47 @@ state_clear() { rm -f "$STATE_FILE" 2>/dev/null; }
 # Stop only the timers that could start a *new* background upgrade, then wait
 # for any active owner to finish before repairing dpkg state.
 apt_process_pids() {
-    pgrep -x 'apt|apt-get|dpkg|unattended-upgr|unattended-upgrade|apt.systemd.dai' 2>/dev/null || true
+    local proc_root="${1:-/proc}" proc_dir pid comm arg matched
+
+    # Linux limits /proc/PID/comm to 15 characters, so both
+    # unattended-upgrade and unattended-upgrade-shutdown appear as
+    # "unattended-upgr". Match the real script name from NUL-separated argv
+    # instead of treating that truncated comm value as a package-manager job.
+    for proc_dir in "$proc_root"/[0-9]*; do
+        [ -d "$proc_dir" ] || continue
+        pid="${proc_dir##*/}"
+        [ -r "$proc_dir/comm" ] || continue
+        IFS= read -r comm < "$proc_dir/comm" 2>/dev/null || continue
+
+        case "$comm" in
+            apt|apt-get|dpkg|apt.systemd.dai)
+                printf '%s\n' "$pid"
+                continue
+                ;;
+        esac
+
+        # apt.systemd.daily and unattended-upgrade may be launched through a
+        # shell/Python interpreter, so inspect exact argv tokens as well.
+        matched=0
+        while IFS= read -r -d '' arg; do
+            case "$arg" in
+                -*) continue ;;
+            esac
+            case "${arg##*/}" in
+                unattended-upgrade-shutdown)
+                    matched=0
+                    break
+                    ;;
+                apt.systemd.daily|unattended-upgrade)
+                    matched=1
+                    ;;
+            esac
+        done < "$proc_dir/cmdline" 2>/dev/null
+
+        if [ "$matched" -eq 1 ]; then
+            printf '%s\n' "$pid"
+        fi
+    done | sort -n -u
 }
 export -f apt_process_pids
 
