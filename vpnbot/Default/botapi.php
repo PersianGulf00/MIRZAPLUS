@@ -1,5 +1,72 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/../../bot_button_styles.php';
+require_once __DIR__ . '/../../bot_catalog_buttons.php';
+
+function agentBotMapButtonMarkup($replyMarkup, callable $handler)
+{
+    if (!is_string($replyMarkup) || stripos($replyMarkup, '<tg-emoji') === false) {
+        return $replyMarkup;
+    }
+    $markup = json_decode($replyMarkup, true);
+    if (!is_array($markup)) {
+        return $replyMarkup;
+    }
+    $changed = false;
+    foreach (['keyboard', 'inline_keyboard'] as $markupKey) {
+        if (!isset($markup[$markupKey]) || !is_array($markup[$markupKey])) {
+            continue;
+        }
+        foreach ($markup[$markupKey] as $rowKey => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            foreach ($row as $buttonKey => $button) {
+                if (!is_array($button) || !isset($button['text']) || !is_string($button['text'])) {
+                    continue;
+                }
+                $updated = $handler($button);
+                if ($updated !== $button) {
+                    $markup[$markupKey][$rowKey][$buttonKey] = $updated;
+                    $changed = true;
+                }
+            }
+        }
+    }
+    if (!$changed) {
+        return $replyMarkup;
+    }
+    $encoded = json_encode($markup, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    return $encoded === false ? $replyMarkup : $encoded;
+}
+
+function agentBotApplyCustomEmojiMarkup($replyMarkup)
+{
+    if (!function_exists('splitCustomEmojiLabel')) {
+        return $replyMarkup;
+    }
+    return agentBotMapButtonMarkup($replyMarkup, function ($button) {
+        $label = splitCustomEmojiLabel($button['text']);
+        $button['text'] = $label['text'];
+        if ($label['icon'] !== '' && !isset($button['icon_custom_emoji_id'])) {
+            $button['icon_custom_emoji_id'] = $label['icon'];
+        }
+        return $button;
+    });
+}
+
+function agentBotStripCustomEmojiMarkup($replyMarkup)
+{
+    if (!function_exists('stripCustomEmojiTags')) {
+        return $replyMarkup;
+    }
+    return agentBotMapButtonMarkup($replyMarkup, function ($button) {
+        $button['text'] = stripCustomEmojiTags($button['text']);
+        unset($button['icon_custom_emoji_id']);
+        return $button;
+    });
+}
+
 function isTelegramChatIdEmpty($chat_id): bool
 {
     if ($chat_id === null || $chat_id === false) {
@@ -14,10 +81,10 @@ function isTelegramChatIdEmpty($chat_id): bool
     }
     return is_numeric($chat_id) && (int) $chat_id === 0;
 }
-function telegram($method, $datas = [],$botToken = null)
+function telegram($method, $datas = [], $botToken = null, $allowEmojiFallback = true, $allowButtonStyleFallback = true)
 {
     global $ApiToken;
-    if($botToken != null){
+    if ($botToken !== null) {
         $ApiToken = $botToken;
     }
     foreach (['chat_id', 'from_chat_id'] as $chatIdKey) {
@@ -29,17 +96,61 @@ function telegram($method, $datas = [],$botToken = null)
             ];
         }
     }
+
+    $buttonStyleFallbackPayload = false;
+    if ($allowButtonStyleFallback && isset($datas['reply_markup']) && is_string($datas['reply_markup'])) {
+        $styleConfig = function_exists('config_get')
+            ? config_get('setting', 'inline_button_styles', null)
+            : null;
+        $datas['reply_markup'] = applyBotInlineButtonStyles($datas['reply_markup'], $styleConfig);
+        $buttonStyleFallbackPayload = stripBotInlineButtonStyles($datas['reply_markup']) !== $datas['reply_markup'];
+    }
+
+    $catalogButtonStylePayload = isset($datas['reply_markup']) && is_string($datas['reply_markup']) ? $datas : null;
+    $premiumEmojiPayload = null;
+    if ($allowEmojiFallback && isset($datas['reply_markup']) && is_string($datas['reply_markup']) && stripos($datas['reply_markup'], '<tg-emoji') !== false) {
+        $premiumEmojiPayload = is_array($catalogButtonStylePayload) ? $catalogButtonStylePayload : $datas;
+        $datas['reply_markup'] = restoreBotCatalogButtonStyles($datas['reply_markup']);
+        $datas['reply_markup'] = agentBotApplyCustomEmojiMarkup($datas['reply_markup']);
+    } elseif (isset($datas['reply_markup']) && is_string($datas['reply_markup'])) {
+        $datas['reply_markup'] = restoreBotCatalogButtonStyles($datas['reply_markup']);
+    }
+
     $url = "https://api.telegram.org/bot" . $ApiToken . "/" . $method;
     $ch = curl_init();
+    if ($ch === false) {
+        return ['ok' => false, 'description' => 'Unable to initialize cURL.'];
+    }
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $datas);
     $res = curl_exec($ch);
-    if (curl_error($ch)) {
-        var_dump(curl_error($ch));
-    } else {
-        return json_decode($res,true);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+    if ($res === false) {
+        return ['ok' => false, 'description' => $curlError !== '' ? $curlError : 'Telegram request failed.'];
     }
+
+    $decodedResponse = json_decode($res, true);
+    if (!is_array($decodedResponse)) {
+        return ['ok' => false, 'description' => 'Invalid response received from Telegram.'];
+    }
+    if (isset($decodedResponse['ok']) && !$decodedResponse['ok'] && ($decodedResponse['error_code'] ?? 0) === 400) {
+        $description = (string) ($decodedResponse['description'] ?? '');
+        $emojiRejected = stripos($description, 'emoji') !== false || stripos($description, 'entit') !== false;
+        if ($allowEmojiFallback && $emojiRejected && is_array($premiumEmojiPayload)) {
+            $retryData = $premiumEmojiPayload;
+            $retryData['reply_markup'] = agentBotStripCustomEmojiMarkup($retryData['reply_markup']);
+            return telegram($method, $retryData, $botToken, false, $allowButtonStyleFallback);
+        }
+        if ($allowButtonStyleFallback && stripos($description, 'style') !== false && $buttonStyleFallbackPayload) {
+            $retryData = is_array($premiumEmojiPayload) ? $premiumEmojiPayload : $datas;
+            $retryData['reply_markup'] = stripBotInlineButtonStyles($retryData['reply_markup']);
+            return telegram($method, $retryData, $botToken, $allowEmojiFallback, false);
+        }
+    }
+
+    return $decodedResponse;
 }
 function sendmessage($chat_id,$text,$keyboard,$parse_mode){
     if (isTelegramChatIdEmpty($chat_id)) {

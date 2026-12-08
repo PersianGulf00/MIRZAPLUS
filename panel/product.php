@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/inc/config.php';
 require_once __DIR__ . '/inc/icons.php';
+require_once dirname(__DIR__) . '/bot_catalog_buttons.php';
 require_auth();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add') {
@@ -16,12 +17,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add')
     header('Location: product.php');
     exit;
   }
+  $appearance = botCatalogButtonAppearanceFromInput($_POST);
+  if (!$appearance['valid']) {
+    $errorKey = $appearance['error'] === 'style' ? 'catalogButtonStyleInvalid' : 'catalogButtonEmojiInvalid';
+    flash('error', $textbotlang['panel'][$errorKey]);
+    header('Location: product.php');
+    exit;
+  }
   $code = bin2hex(random_bytes(2));
   try {
     db_query(
       $pdo,
-      "INSERT INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status) VALUES (?,?,?,?,?,?,?,'no_reset',?,?,'{}','0')",
-      [$name, $code, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '']
+      "INSERT INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status,button_style,button_custom_emoji_id,button_emoji_fallback) VALUES (?,?,?,?,?,?,?,'no_reset',?,?,'{}','0',?,?,?)",
+      [$name, $code, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', $appearance['button_style'], $appearance['button_custom_emoji_id'], $appearance['button_emoji_fallback']]
     );
     db_query($pdo, "UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?", [max(0, (int) ($_POST['limit_ip'] ?? 0)), $pdo->lastInsertId()]);
     flash('success', $textbotlang['panel']['productAddedPrefix'] . $name . $textbotlang['panel']['productAddedSuffix']);
@@ -84,13 +92,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit'
   csrf_check_post();
   $pid = (int) ($_POST['edit_id'] ?? 0);
   $name = trim($_POST['name_product'] ?? '');
+  $currentAppearance = db_fetch($pdo, "SELECT button_style, button_custom_emoji_id, button_emoji_fallback FROM product WHERE id=?", [$pid]) ?? [];
+  $appearance = botCatalogButtonAppearanceFromInput(botCatalogButtonAppearanceUpdateInput($_POST, $currentAppearance));
+  if (!$appearance['valid']) {
+    $errorKey = $appearance['error'] === 'style' ? 'catalogButtonStyleInvalid' : 'catalogButtonEmojiInvalid';
+    flash('error', $textbotlang['panel'][$errorKey]);
+    header('Location: product.php');
+    exit;
+  }
   if ($pid && $name !== '') {
     try {
       $pdo->beginTransaction();
       db_query(
         $pdo,
-        "UPDATE product SET name_product=?,price_product=?,Volume_constraint=?,Service_time=?,Location=?,agent=?,note=?,category=?,limit_ip=? WHERE id=?",
-        [$name, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', max(0, (int) ($_POST['limit_ip'] ?? 0)), $pid]
+        "UPDATE product SET name_product=?,price_product=?,Volume_constraint=?,Service_time=?,Location=?,agent=?,note=?,category=?,limit_ip=?,button_style=?,button_custom_emoji_id=?,button_emoji_fallback=? WHERE id=?",
+        [$name, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', max(0, (int) ($_POST['limit_ip'] ?? 0)), $appearance['button_style'], $appearance['button_custom_emoji_id'], $appearance['button_emoji_fallback'], $pid]
       );
       if (isset($_POST['position'])) {
         move_display_order($pdo, 'product', $pid, (int) $_POST['position']);
@@ -381,6 +397,7 @@ include __DIR__ . '/inc/layout_head.php';
             <label><?= $textbotlang['panel']['productColDescription'] ?></label>
             <input type="text" name="note_product" class="input" placeholder="<?= htmlspecialchars($textbotlang['panel']['productDescriptionOptional']) ?>">
           </div>
+          <?php $catalogAppearanceIdPrefix = 'add_product'; $catalogAppearanceValues = []; include __DIR__ . '/inc/catalog_button_fields.php'; ?>
         </div>
       </div>
       <div class="modal-foot">
@@ -460,6 +477,7 @@ include __DIR__ . '/inc/layout_head.php';
             <label><?= $textbotlang['panel']['productUnlimitedLabel'] ?></label>
             <input type="text" name="note_product" id="edit_note" class="input">
           </div>
+          <?php $catalogAppearanceIdPrefix = 'edit_product'; $catalogAppearanceValues = []; include __DIR__ . '/inc/catalog_button_fields.php'; ?>
         </div>
       </div>
       <div class="modal-foot">

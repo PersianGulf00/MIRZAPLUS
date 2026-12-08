@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../bot_catalog_buttons.php';
+
 $botinfo = select("botsaz", "*", "bot_token", $ApiToken, "select");
 $userbot = select("user", "*", "id", $botinfo['id_user'], "select");
 $hide_panel = json_decode($botinfo['hide_panel'], true);
@@ -199,9 +201,10 @@ function KeyboardProduct($location, $query, $pricediscount, $datakeyboard, $stat
         }
         $namekeyboard = $result['name_product'] . " - " . number_format($result['price_product']) . "تومان";
         if ($statusshowprice == "onshowprice")$result['name_product'] = $namekeyboard;
-        $product['inline_keyboard'][] = [
-            ['text' =>  $result['name_product'], 'callback_data' => "{$datakeyboard}{$result['code_product']}{$valuetow}"]
-        ];
+        $product['inline_keyboard'][] = [applyBotCatalogButtonAppearance([
+            'text' => $result['name_product'],
+            'callback_data' => "{$datakeyboard}{$result['code_product']}{$valuetow}",
+        ], $result)];
     }
     if ($statuscustom) $product['inline_keyboard'][] = [['text' => $textbotlang['users']['customSellVolume']['title'], 'callback_data' => $customvolume]];
     $product['inline_keyboard'][] = [
@@ -222,7 +225,10 @@ function KeyboardCategory($location, $agent, $backuser = "backuser")
         $stmts->bindParam(':agent', $agent);
         $stmts->execute();
         if ($stmts->rowCount() == 0) continue;
-        $list_category['inline_keyboard'][] = [['text' => $row['remark'], 'callback_data' => "categorynames_" . $row['id']]];
+        $list_category['inline_keyboard'][] = [applyBotCatalogButtonAppearance([
+            'text' => $row['remark'],
+            'callback_data' => "categorynames_" . $row['id'],
+        ], $row)];
     }
     $list_category['inline_keyboard'][] = [
         ['text' => "▶️ بازگشت به منوی قبل", "callback_data" => $backuser],

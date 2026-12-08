@@ -2,6 +2,7 @@
 require_once 'config.php';
 require_once __DIR__ . '/bot_menu_customization.php';
 require_once __DIR__ . '/bot_text_editor.php';
+require_once __DIR__ . '/bot_catalog_buttons.php';
 $setting = config_all('setting');
 $textbotlang = languagechange();
 $botFixedMenuCustomization = normalizeBotFixedMenuCustomization(config_get('setting', 'bot_fixed_menu_customization', null));
@@ -1339,14 +1340,18 @@ function KeyboardProduct($location, $query, $pricediscount, $datakeyboard, $stat
             $result['name_product'] = $namekeyboard;
         }
         if ($result['status_product'] == "disable" && str_starts_with($datakeyboard, "prodcutservice")) {
-            $product['inline_keyboard'][] = [
-                ['text' => $result['name_product'] . " | " . $textbotlang['keyboard']['productSoldOut'], 'callback_data' => "productsoldout"]
-            ];
+            $button = applyBotCatalogButtonAppearance([
+                'text' => $result['name_product'] . " | " . $textbotlang['keyboard']['productSoldOut'],
+                'callback_data' => "productsoldout",
+            ], $result);
+            $product['inline_keyboard'][] = [$button];
             continue;
         }
-        $product['inline_keyboard'][] = [
-            ['text' => $result['name_product'], 'callback_data' => "{$datakeyboard}{$result['code_product']}{$valuetow}"]
-        ];
+        $button = applyBotCatalogButtonAppearance([
+            'text' => $result['name_product'],
+            'callback_data' => "{$datakeyboard}{$result['code_product']}{$valuetow}",
+        ], $result);
+        $product['inline_keyboard'][] = [$button];
     }
     if ($statuscustom)
         $product['inline_keyboard'][] = [['text' => $textbotlang['users']['customSellVolume']['title'], 'callback_data' => $customvolume]];
@@ -1373,7 +1378,11 @@ function KeyboardCategory($location, $agent, $backuser = "backuser", $callbackPr
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         if (empty($categoryCounts[mb_strtolower(trim((string) $row['remark']), 'UTF-8')]))
             continue;
-        $list_category['inline_keyboard'][] = [['text' => $row['remark'], 'callback_data' => $callbackPrefix . $row['id']]];
+        $button = applyBotCatalogButtonAppearance([
+            'text' => $row['remark'],
+            'callback_data' => $callbackPrefix . $row['id'],
+        ], $row);
+        $list_category['inline_keyboard'][] = [$button];
     }
     $list_category['inline_keyboard'][] = [
         ['text' => $textbotlang['keyboard']['backToPreviousMenu'], "callback_data" => $backuser],

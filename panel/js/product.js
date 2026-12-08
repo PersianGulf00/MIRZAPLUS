@@ -9,6 +9,9 @@ window.openEditModal = function (p) {
     document.getElementById('edit_note').value = p.note || '';
     document.getElementById('edit_limit_ip').value = p.limit_ip || 0;
     document.getElementById('edit_position').value = p.position || '';
+    document.getElementById('edit_product_button_style').value = p.button_style || '';
+    document.getElementById('edit_product_button_custom_emoji_id').value = p.button_custom_emoji_id || '';
+    document.getElementById('edit_product_button_emoji_fallback').value = p.button_emoji_fallback || '';
 
     var sel = document.getElementById('edit_panel');
     if (sel) {
