@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="پنل مدیریت ربات‌ساز MIRZA PLUS">
+  <title>پنل مدیریت | ربات‌ساز MIRZA PLUS</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 3v3M8 3h8M5 10h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"/><path d="M8 15h.01M16 15h.01M9 20v2m6-2v2M3 14H1m22 0h-2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M7 15h3"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3"/><path d="M2 8h17a2 2 0 0 1 2 2v4h-5a2 2 0 0 1 0-4h5"/><path d="M16 12h.01"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" transform="translate(-1 -1) scale(1.08)"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="MIRZA PLUS">
+        <span class="brand-mark"><span class="brand-mark-inner">M</span><i></i></span>
+        <span class="brand-copy"><strong>MIRZA<span>PLUS</span></strong><small>BOT BUILDER</small></span>
+      </a>
+      <div class="workspace-label">مدیریت پلتفرم</div>
+      <nav class="primary-nav" aria-label="منوی اصلی">
+        <button class="nav-item active" data-page="overview"><svg><use href="#i-grid"/></svg><span>نمای کلی</span><kbd>⌘ 1</kbd></button>
+        <button class="nav-item" data-page="bots"><svg><use href="#i-bot"/></svg><span>ربات‌ها</span><b class="nav-count" id="bot-nav-count">۰</b></button>
+        <button class="nav-item" data-page="customers"><svg><use href="#i-users"/></svg><span>مشتریان</span></button>
+        <button class="nav-item" data-page="products"><svg><use href="#i-box"/></svg><span>محصولات</span></button>
+        <button class="nav-item" data-page="payments"><svg><use href="#i-card"/></svg><span>پرداخت‌ها</span><b class="nav-dot" id="payment-nav-dot"></b></button>
+        <button class="nav-item" data-page="wallet"><svg><use href="#i-wallet"/></svg><span>کیف پول</span></button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="workspace-label">پیکربندی</div>
+      <nav class="primary-nav">
+        <button class="nav-item" data-page="settings"><svg><use href="#i-settings"/></svg><span>تنظیمات</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="support-card">
+          <div class="support-icon"><svg><use href="#i-spark"/></svg></div>
+          <div><strong>آمادهٔ شروع هستی؟</strong><p>اولین ربات MIRZA PLUS را بساز.</p></div>
+          <button class="support-cta" data-action="new-bot" aria-label="افزودن ربات"><svg><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="sidebar-profile">
+          <div class="avatar avatar-admin">M</div>
+          <div class="profile-info"><strong id="admin-name">مدیر سیستم</strong><span>مدیر کل</span></div>
+          <button class="icon-button small" id="logout-btn" title="خروج" aria-label="خروج از حساب"><svg><use href="#i-external"/></svg></button>
+        </div>
+        <div class="sidebar-version">MIRZA PLUS <span>نسخهٔ اولیه</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="icon-button menu-toggle" id="menu-toggle" aria-label="باز کردن منو"><svg><use href="#i-menu"/></svg></button>
+          <div class="breadcrumb"><span>پنل مدیریت</span><b>/</b><strong id="breadcrumb-title">نمای کلی</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-wrap"><svg><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="جستجو در پنل..." autocomplete="off"><kbd>/</kbd></div>
+          <button class="icon-button notification-button" id="notifications-btn" aria-label="اعلان‌ها"><svg><use href="#i-bell"/></svg><i id="notification-dot"></i></button>
+          <div class="topbar-divider"></div>
+          <div class="today-label"><span>امروز</span><strong id="today-date">—</strong></div>
+          <div class="avatar top-avatar">M</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page active" id="page-overview" data-title="نمای کلی">
+          <div class="page-heading heading-with-actions">
+            <div><div class="eyebrow"><span class="eyebrow-dot"></span> فضای کاری شما</div><h1>نمای کلی</h1><p>سلام، خوش اومدی 👋 وضعیت ربات‌ساز MIRZA PLUS اینجاست.</p></div>
+            <div class="heading-actions"><button class="button button-secondary" data-page-link="payments"><svg><use href="#i-card"/></svg>مشاهدهٔ پرداخت‌ها</button><button class="button button-primary" data-action="new-bot"><svg><use href="#i-plus"/></svg>افزودن ربات جدید</button></div>
+          </div>
+          <div class="hero-strip">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <div class="hero-copy"><div class="hero-kicker"><svg><use href="#i-spark"/></svg> پنل مدیریت ربات‌ساز</div><h2>همه‌چیز برای رشد آماده است.</h2><p>ربات‌ها، مشتری‌ها و گردش مالی را از یک جا مدیریت کن.</p><button class="hero-link" data-page-link="bots">مدیریت ربات‌ها <span>←</span></button></div>
+            <div class="hero-art"><div class="hero-disc disc-back"></div><div class="hero-disc disc-mid"></div><div class="hero-disc disc-front"><span>M</span></div><div class="hero-node node-top"><svg><use href="#i-bot"/></svg></div><div class="hero-node node-bottom"><svg><use href="#i-wallet"/></svg></div><div class="hero-spark">✦</div></div>
+            <div class="hero-index"><span>۰۱</span><div></div><span>۰۳</span></div>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon teal"><svg><use href="#i-bot"/></svg></span><span class="stat-trend" id="bots-trend">—</span></div><div class="stat-value" id="stat-bots">۰</div><div class="stat-label">ربات‌های فعال <span class="stat-caption">در پلتفرم</span></div><div class="stat-foot"><span class="status-indicator green"></span><span id="stat-pending-bots">۰ ربات در انتظار راه‌اندازی</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon blue"><svg><use href="#i-users"/></svg></span><span class="stat-trend neutral">مجموع</span></div><div class="stat-value" id="stat-customers">۰</div><div class="stat-label">مشتریان ثبت‌شده <span class="stat-caption">از ابتدا</span></div><div class="stat-foot"><span class="status-indicator blue-dot"></span><span>حساب‌های پلتفرم</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon amber"><svg><use href="#i-wallet"/></svg></span><span class="stat-trend positive" id="revenue-change"><svg><use href="#i-arrow-up"/></svg> امروز</span></div><div class="stat-value stat-money" id="stat-revenue">€۰</div><div class="stat-label">پرداخت‌های تأییدشده <span class="stat-caption">در مجموع</span></div><div class="stat-foot"><span class="status-indicator green"></span><span>تراکنش‌های موفق</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon violet"><svg><use href="#i-clock"/></svg></span><span class="stat-trend warning" id="pending-count">۰ مورد</span></div><div class="stat-value" id="stat-pending">۰</div><div class="stat-label">در انتظار بررسی <span class="stat-caption">پرداخت‌ها</span></div><div class="stat-foot"><span class="status-indicator amber-dot"></span><span>نیازمند اقدام شما</span></div></article>
+          </div>
+          <div class="overview-grid">
+            <section class="panel revenue-panel">
+              <div class="panel-heading"><div><h3>گزارش مالی</h3><p>نمای کلی تراکنش‌های تأییدشده</p></div><div class="select-shell"><select id="chart-range" aria-label="بازه گزارش"><option value="7">۷ روز گذشته</option><option value="30" selected>۳۰ روز گذشته</option><option value="90">۹۰ روز گذشته</option></select><span>⌄</span></div></div>
+              <div class="chart-summary"><strong id="chart-total">€۰</strong><span class="chart-change"><svg><use href="#i-arrow-up"/></svg> <span id="chart-caption">درآمد ثبت‌شده</span></span></div>
+              <div class="chart-wrap"><div class="chart-y-axis"><span id="chart-y-1">€۰</span><span id="chart-y-2">€۰</span><span id="chart-y-3">€۰</span><span>€۰</span></div><div class="chart" id="revenue-chart"><div class="chart-gridline line-1"></div><div class="chart-gridline line-2"></div><div class="chart-gridline line-3"></div><div class="chart-bars" id="chart-bars"></div><div class="chart-tooltip" id="chart-tooltip"></div></div></div>
+              <div class="chart-x-axis" id="chart-labels"></div>
+            </section>
+            <section class="panel quick-panel"><div class="panel-heading"><div><h3>دسترسی سریع</h3><p>کارهای پرتکرار پنل</p></div><span class="more-icon">•••</span></div><div class="quick-actions"><button class="quick-action" data-action="new-bot"><span class="quick-icon teal"><svg><use href="#i-bot"/></svg></span><span><strong>ثبت ربات جدید</strong><small>توکن و شناسهٔ مالک</small></span><b>←</b></button><button class="quick-action" data-action="new-product"><span class="quick-icon blue"><svg><use href="#i-box"/></svg></span><span><strong>افزودن محصول</strong><small>قیمت و مدت اشتراک</small></span><b>←</b></button><button class="quick-action" data-action="new-payment"><span class="quick-icon amber"><svg><use href="#i-card"/></svg></span><span><strong>ثبت پرداخت دستی</strong><small>واریز Wise یا کیف پول</small></span><b>←</b></button></div><div class="quick-note"><svg><use href="#i-shield"/></svg><span>توکن ربات‌ها رمزگذاری‌شده نگهداری می‌شود.</span></div></section>
+          </div>
+          <div class="overview-grid lower-grid">
+            <section class="panel table-panel"><div class="panel-heading"><div><h3>آخرین پرداخت‌ها</h3><p>آخرین فعالیت‌های مالی مشتریان</p></div><button class="text-link" data-page-link="payments">همهٔ پرداخت‌ها <span>←</span></button></div><div class="table-scroll"><table><thead><tr><th>مشتری</th><th>روش پرداخت</th><th>تاریخ</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody id="recent-payments"></tbody></table></div><div class="empty-inline hidden" id="payments-empty">هنوز پرداختی ثبت نشده است.</div></section>
+            <section class="panel product-panel"><div class="panel-heading"><div><h3>محصول پایه</h3><p>پلن فعلی ربات‌ساز</p></div><button class="icon-button small" data-page-link="products" aria-label="محصولات"><svg><use href="#i-more"/></svg></button></div><div id="featured-product"></div><div class="product-panel-footer"><span class="status-indicator amber-dot"></span><span>قیمت و مدت را برای فعال‌سازی تنظیم کن</span><button class="text-link" data-page-link="products">ویرایش</button></div></section>
+          </div>
+          <div class="demo-banner" id="demo-banner"><span class="demo-pulse"></span><div><strong>حالت پیش‌نمایش</strong><span>اطلاعات این پنل نمونه است و فقط در همین مرورگر ذخیره می‌شود.</span></div><button data-action="reset-demo">بازنشانی داده‌ها</button></div>
+        </section>
+
+        <section class="page" id="page-bots" data-title="ربات‌ها">
+          <div class="page-heading heading-with-actions"><div><div class="eyebrow"><span class="eyebrow-dot"></span> مدیریت نصب‌ها</div><h1>ربات‌ها</h1><p>ربات‌های مشتریان، وضعیت نصب و اشتراک را مدیریت کن.</p></div><div class="heading-actions"><button class="button button-secondary" data-action="copy-register-link"><svg><use href="#i-external"/></svg>کپی لینک ثبت مشتری</button><button class="button button-primary" data-action="new-bot"><svg><use href="#i-plus"/></svg>ثبت ربات جدید</button></div></div>
+          <div class="stats-strip"><div><span>کل ربات‌ها</span><strong id="bots-total-page">۰</strong></div><div><span>فعال</span><strong class="text-green" id="bots-active-page">۰</strong></div><div><span>در انتظار تأیید</span><strong class="text-amber" id="bots-pending-page">۰</strong></div><div><span>تعلیق‌شده</span><strong id="bots-paused-page">۰</strong></div></div>
+          <section class="panel table-panel full-panel"><div class="panel-heading"><div><h3>فهرست ربات‌ها</h3><p>برای فعال‌سازی، مالک باید کد تأیید را در ربات ارسال کند.</p></div><div class="table-tools"><div class="table-search"><svg><use href="#i-search"/></svg><input data-filter="bots" placeholder="جستجو در ربات‌ها..."></div><select class="filter-select" data-status-filter="bots"><option value="all">همهٔ وضعیت‌ها</option><option value="active">فعال</option><option value="pending">در انتظار تأیید</option><option value="expired">اشتراک پایان‌یافته</option><option value="suspended">تعلیق‌شده</option></select></div></div><div class="table-scroll"><table><thead><tr><th>ربات</th><th>مالک تلگرام</th><th>محصول</th><th>تاریخ ثبت</th><th>انقضا</th><th>وضعیت</th><th></th></tr></thead><tbody id="bots-table"></tbody></table></div><div class="empty-state hidden" id="bots-empty"><span class="empty-icon"><svg><use href="#i-bot"/></svg></span><strong>هنوز رباتی ثبت نشده</strong><p>با افزودن ربات اول، نصب و مدیریت را از اینجا شروع کن.</p><button class="button button-primary" data-action="new-bot"><svg><use href="#i-plus"/></svg>افزودن ربات</button></div></section>
+        </section>
+
+        <section class="page" id="page-customers" data-title="مشتریان">
+          <div class="page-heading heading-with-actions"><div><div class="eyebrow"><span class="eyebrow-dot"></span> حساب‌های پلتفرم</div><h1>مشتریان</h1><p>اطلاعات مشتریان، موجودی و ربات‌های متصل را ببین.</p></div><button class="button button-primary" data-action="new-customer"><svg><use href="#i-plus"/></svg>افزودن مشتری</button></div>
+          <div class="stats-strip"><div><span>کل مشتریان</span><strong id="customers-total-page">۰</strong></div><div><span>موجودی کیف پول‌ها</span><strong class="stat-strip-money" id="customers-wallet-total">€۰</strong></div><div><span>مشتریان فعال</span><strong class="text-green" id="customers-active-page">۰</strong></div><div><span>میانگین ربات به مشتری</span><strong id="customers-average-bots">۰</strong></div></div>
+          <section class="panel table-panel full-panel"><div class="panel-heading"><div><h3>فهرست مشتریان</h3><p>شناسهٔ عددی تلگرام مبنای اتصال حساب است.</p></div><div class="table-tools"><div class="table-search"><svg><use href="#i-search"/></svg><input data-filter="customers" placeholder="نام، آیدی یا شناسه..."></div><select class="filter-select" data-status-filter="customers"><option value="all">همهٔ وضعیت‌ها</option><option value="active">فعال</option><option value="suspended">مسدود</option></select></div></div><div class="table-scroll"><table><thead><tr><th>مشتری</th><th>شناسهٔ تلگرام</th><th>تاریخ عضویت</th><th>ربات‌ها</th><th>موجودی کیف پول</th><th>وضعیت</th><th></th></tr></thead><tbody id="customers-table"></tbody></table></div><div class="empty-state hidden" id="customers-empty"><span class="empty-icon"><svg><use href="#i-users"/></svg></span><strong>مشتری‌ای ثبت نشده</strong><p>مشتری را با شناسهٔ عددی تلگرام اضافه کن.</p><button class="button button-primary" data-action="new-customer"><svg><use href="#i-plus"/></svg>افزودن مشتری</button></div></section>
+        </section>
+
+        <section class="page" id="page-products" data-title="محصولات">
+          <div class="page-heading heading-with-actions"><div><div class="eyebrow"><span class="eyebrow-dot"></span> پلن‌ها و اشتراک‌ها</div><h1>محصولات</h1><p>محصولات قابل فروش، قیمت و مدت اعتبار را تنظیم کن.</p></div><button class="button button-primary" data-action="new-product"><svg><use href="#i-plus"/></svg>افزودن محصول</button></div>
+          <div class="product-notice"><span class="notice-icon"><svg><use href="#i-spark"/></svg></span><div><strong>محصول پایه آمادهٔ تنظیم است</strong><p>برای شروع، قیمت و مدت اشتراک محصول MIRZA PLUS را وارد و آن را فعال کن.</p></div><span class="notice-tag">۱ محصول پایه</span></div>
+          <div class="products-grid" id="products-grid"></div>
+        </section>
+
+        <section class="page" id="page-payments" data-title="پرداخت‌ها">
+          <div class="page-heading heading-with-actions"><div><div class="eyebrow"><span class="eyebrow-dot"></span> گردش مالی</div><h1>پرداخت‌ها</h1><p>واریزی‌ها را ببین، بررسی کن و موجودی کیف پول را به‌روز نگه دار.</p></div><button class="button button-primary" data-action="new-payment"><svg><use href="#i-plus"/></svg>ثبت پرداخت</button></div>
+          <div class="stats-strip payment-stats"><div><span>پرداخت‌های تأییدشده</span><strong id="payments-approved-total">۰</strong></div><div><span>مبلغ تأییدشده</span><strong class="stat-strip-money" id="payments-approved-sum">€۰</strong></div><div><span>در انتظار بررسی</span><strong class="text-amber" id="payments-pending-total">۰</strong></div><div><span>ردشده / برگشتی</span><strong id="payments-rejected-total">۰</strong></div></div>
+          <section class="panel table-panel full-panel"><div class="panel-heading"><div><h3>تراکنش‌ها</h3><p>تأیید پرداخت، کیف پول مشتری را به‌صورت خودکار شارژ می‌کند.</p></div><div class="table-tools"><div class="table-search"><svg><use href="#i-search"/></svg><input data-filter="payments" placeholder="جستجو در پرداخت‌ها..."></div><select class="filter-select" data-status-filter="payments"><option value="all">همهٔ وضعیت‌ها</option><option value="pending">در انتظار</option><option value="approved">تأییدشده</option><option value="rejected">ردشده</option></select></div></div><div class="table-scroll"><table><thead><tr><th>شناسه</th><th>مشتری</th><th>روش</th><th>تاریخ</th><th>مبلغ</th><th>وضعیت</th><th>اقدام</th></tr></thead><tbody id="payments-table"></tbody></table></div><div class="empty-state hidden" id="payments-page-empty"><span class="empty-icon"><svg><use href="#i-card"/></svg></span><strong>پرداختی ثبت نشده</strong><p>پرداخت‌های مشتریان را دستی ثبت یا از درگاه به پنل وصل کن.</p><button class="button button-primary" data-action="new-payment"><svg><use href="#i-plus"/></svg>ثبت پرداخت</button></div></section>
+        </section>
+
+        <section class="page" id="page-wallet" data-title="کیف پول">
+          <div class="page-heading heading-with-actions"><div><div class="eyebrow"><span class="eyebrow-dot"></span> حسابداری مشتریان</div><h1>کیف پول</h1><p>موجودی مشتریان و دفتر کل تغییرات را مدیریت کن.</p></div><button class="button button-primary" data-action="wallet-adjust"><svg><use href="#i-plus"/></svg>تراکنش دستی</button></div>
+          <div class="wallet-summary-grid"><article class="wallet-summary-card wallet-total"><span>مجموع موجودی مشتریان</span><strong id="wallet-total-value">€۰</strong><small>بر اساس دفتر کل ثبت‌شده</small><div class="wallet-summary-icon"><svg><use href="#i-wallet"/></svg></div></article><article class="wallet-summary-card"><span>شارژهای این ماه</span><strong id="wallet-month-in">€۰</strong><small>واریزی‌های تأییدشده</small><div class="summary-mini-icon mint"><svg><use href="#i-arrow-up"/></svg></div></article><article class="wallet-summary-card"><span>برداشت / اصلاحی</span><strong id="wallet-month-out">€۰</strong><small>تراکنش‌های دستی و خرید</small><div class="summary-mini-icon peach"><svg><use href="#i-arrow-down"/></svg></div></article></div>
+          <section class="panel table-panel full-panel"><div class="panel-heading"><div><h3>دفتر کل کیف پول</h3><p>هر تغییر موجودی با دلیل و زمان ثبت می‌شود.</p></div><div class="table-tools"><div class="table-search"><svg><use href="#i-search"/></svg><input data-filter="transactions" placeholder="مشتری یا شرح تراکنش..."></div><select id="wallet-customer-filter" class="filter-select"><option value="all">همهٔ مشتریان</option></select></div></div><div class="table-scroll"><table><thead><tr><th>مشتری</th><th>شرح</th><th>نوع</th><th>تاریخ</th><th>مبلغ</th><th>موجودی پس از تراکنش</th></tr></thead><tbody id="transactions-table"></tbody></table></div><div class="empty-inline hidden" id="transactions-empty">هنوز تراکنشی در دفتر کل نیست.</div></section>
+        </section>
+
+        <section class="page" id="page-settings" data-title="تنظیمات">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> پیکربندی پلتفرم</div><h1>تنظیمات</h1><p>مشخصات دریافت وجه و تنظیمات پایهٔ ربات‌ساز را مدیریت کن.</p></div></div>
+          <div class="settings-layout">
+            <nav class="settings-nav"><button class="settings-tab active" data-settings-tab="payments"><svg><use href="#i-wallet"/></svg>دریافت وجه و Wise</button><button class="settings-tab" data-settings-tab="platform"><svg><use href="#i-settings"/></svg>مشخصات پلتفرم</button><button class="settings-tab" data-settings-tab="security"><svg><use href="#i-shield"/></svg>امنیت و نصب</button></nav>
+            <div class="settings-content">
+              <section class="settings-panel active" id="settings-payments"><div class="settings-card"><div class="settings-card-head"><div class="settings-card-icon wise-icon">W</div><div><h3>اطلاعات دریافت وجه Wise</h3><p>این متن در راهنمای پرداخت مشتری نمایش داده می‌شود.</p></div><span class="connection-pill"><i></i> پرداخت دستی</span></div><div class="form-grid"><label class="field full"><span>نام صاحب حساب</span><input id="wise-holder" name="wise_holder" maxlength="120" placeholder="نام مطابق حساب Wise"></label><label class="field full"><span>شناسهٔ دریافت Wise / IBAN <small>اختیاری</small></span><input id="wise-account" name="wise_account_reference" maxlength="160" placeholder="ایمیل، IBAN یا شناسهٔ دریافت" dir="ltr"><small class="field-help">این مقدار رمزگذاری می‌شود؛ شمارهٔ کامل کارت بانکی را وارد نکن.</small></label><label class="field full"><span>لینک پرداخت Wise <small>اختیاری</small></span><input id="wise-link" name="wise_payment_link" type="url" maxlength="500" placeholder="https://wise.com/pay/me/..." dir="ltr"><small class="field-help">ترجیحاً از لینک پرداخت Wise استفاده کن؛ شمارهٔ کامل کارت بانکی را در این پنل ذخیره نکن.</small></label><label class="field full"><span>راهنمای پرداخت برای مشتری</span><textarea id="wise-instructions" name="wise_instructions" rows="4" maxlength="1200" placeholder="مراحل ارسال وجه، توضیح مرجع پرداخت و راه تماس..."></textarea></label><label class="field"><span>واحد پول پیش‌فرض</span><select id="default-currency"><option value="EUR">یورو · EUR</option><option value="USD">دلار · USD</option><option value="GBP">پوند · GBP</option><option value="IRR">ریال · IRR</option><option value="IRT">تومان · IRT</option></select></label><div class="field"><span>نوع تسویه</span><div class="readonly-setting"><span class="status-indicator amber-dot"></span><span>دستی — بررسی و تأیید توسط مدیر</span></div></div></div><div class="settings-note"><svg><use href="#i-shield"/></svg><p>در نسخهٔ فعلی، Wise درگاه خودکار نیست؛ مشتری رسید/مرجع پرداخت را ارسال می‌کند و پس از بررسی شما، کیف پول شارژ می‌شود.</p></div><div class="settings-actions"><span class="save-status" id="settings-save-status"></span><button class="button button-primary" data-action="save-settings">ذخیرهٔ تنظیمات</button></div></div></section>
+              <section class="settings-panel" id="settings-platform"><div class="settings-card"><div class="settings-card-head"><div class="settings-card-icon teal"><svg><use href="#i-bot"/></svg></div><div><h3>مشخصات پلتفرم</h3><p>اطلاعاتی که در پنل و پیام‌های راهنما استفاده می‌شود.</p></div></div><div class="form-grid"><label class="field"><span>نام پلتفرم</span><input id="platform-name" maxlength="80" value="MIRZA PLUS"></label><label class="field"><span>ایمیل پشتیبانی</span><input id="support-email" type="email" maxlength="180" placeholder="support@example.com"></label><label class="field full"><span>دامنهٔ ربات‌ساز</span><input id="app-url" dir="ltr" placeholder="https://bots.example.com" readonly><small class="field-help">آدرس از تنظیمات نصب سرور خوانده می‌شود.</small></label></div><div class="settings-actions"><span class="save-status" id="platform-save-status"></span><button class="button button-primary" data-action="save-settings">ذخیرهٔ تنظیمات</button></div></div></section>
+              <section class="settings-panel" id="settings-security"><div class="settings-card"><div class="settings-card-head"><div class="settings-card-icon blue"><svg><use href="#i-shield"/></svg></div><div><h3>امنیت و راه‌اندازی</h3><p>پیش‌نیازهای فعال‌کردن سرویس روی سرور.</p></div></div><div class="security-list"><div><span class="security-check"><svg><use href="#i-check"/></svg></span><span><strong>توکن ربات</strong><small>در نسخهٔ نصب‌شده با AES-256-GCM رمزگذاری می‌شود.</small></span><b class="security-state">فعال</b></div><div><span class="security-check"><svg><use href="#i-check"/></svg></span><span><strong>تأیید مالک</strong><small>فعال‌سازی ربات نیازمند کد تأییدی داخل همان ربات است.</small></span><b class="security-state">فعال</b></div><div><span class="security-warn">!</span><span><strong>SSL و آدرس HTTPS</strong><small>برای ثبت وب‌هوک تلگرام، دامنه باید HTTPS معتبر داشته باشد.</small></span><b class="security-state warn">نیازمند سرور</b></div><div><span class="security-warn">!</span><span><strong>قالب کامل ربات فروش</strong><small>این نسخهٔ اولیه، ثبت، مدیریت مالی و صف نصب را فراهم می‌کند؛ اتصال نهایی قالب فروش VPN مرحلهٔ بعد است.</small></span><b class="security-state warn">مرحلهٔ بعد</b></div></div><div class="settings-note"><svg><use href="#i-shield"/></svg><p>اطلاعات واقعی پرداخت یا توکن ربات را در پیش‌نمایش محلی وارد نکن. پیش‌نمایش فقط دادهٔ نمونه نگه می‌دارد.</p></div></div></section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="backend-error-overlay hidden" id="backend-error-overlay" role="alertdialog" aria-modal="true"><div class="backend-error-card"><span class="backend-error-mark">!</span><h2>سامانه موقتاً در دسترس نیست</h2><p id="backend-error-text">اتصال سرور یا پایگاه‌داده برقرار نشد. برای جلوگیری از نمایش دادهٔ نمونه به‌جای اطلاعات واقعی، پنل در حالت پیش‌نمایش قرار نگرفت.</p><button class="button button-primary" id="backend-retry">تلاش دوباره</button></div></div>
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal" tabindex="-1">
+      <div class="modal-head"><div><span class="modal-kicker" id="modal-kicker">MIRZA PLUS</span><h2 id="modal-title">فرم</h2></div><button class="icon-button close-modal" data-action="close-modal" aria-label="بستن"><svg><use href="#i-close"/></svg></button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+</body>
+</html>
