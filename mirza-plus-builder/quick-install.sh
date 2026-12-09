@@ -324,8 +324,14 @@ else
   } > "$MYSQL_OPT_FILE"
   chmod 600 "$MYSQL_OPT_FILE"
   unset local_mysql_password escaped_mysql_password
-  MYSQL_ARGS=(--defaults-extra-file="$MYSQL_OPT_FILE")
-  "$MYSQL_BIN" "${MYSQL_ARGS[@]}" --batch --skip-column-names --execute='SELECT 1' >/dev/null 2>&1 || fail 'اتصال مدیر دیتابیس برقرار نشد؛ اطلاعات MySQL را بررسی کنید.'
+  MYSQL_ARGS=(--defaults-extra-file="$MYSQL_OPT_FILE" --protocol=socket)
+  if ! "$MYSQL_BIN" "${MYSQL_ARGS[@]}" --batch --skip-column-names --execute='SELECT 1' >/dev/null 2>&1; then
+    warn 'اتصال مدیر MySQL از طریق socket برقرار نشد؛ اتصال TCP محلی را هم امتحان می‌کنم.'
+    MYSQL_ARGS=(--defaults-extra-file="$MYSQL_OPT_FILE" --protocol=TCP --host=127.0.0.1)
+    if ! "$MYSQL_BIN" "${MYSQL_ARGS[@]}" --batch --skip-column-names --execute='SELECT 1' >/dev/null; then
+      fail 'اتصال مدیر دیتابیس از طریق socket و TCP محلی ناموفق بود؛ خطای MySQL بالا را ببینید و نام کاربری، رمز و host مجاز را بررسی کنید.'
+    fi
+  fi
 fi
 
 ask DB_NAME 'نام دیتابیس تازه' 'mirza_plus_builder'
