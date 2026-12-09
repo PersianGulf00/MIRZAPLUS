@@ -15,9 +15,11 @@ ask_secret() { local prompt="$1" first second; read -r -s -p "$prompt: " first; 
 if [[ -f "$INSTALL_DIR/config.php" ]]; then
   fail 'در این مسیر نصب قبلی پیدا شد. برای جلوگیری از ازدست‌رفتن کلید رمزنگاری، نصب‌کننده تنظیمات قبلی را بازنویسی نمی‌کند؛ برای ارتقا راهنمای README را دنبال کنید.'
 fi
-command -v php >/dev/null 2>&1 || fail 'PHP نصب نیست. PHP 8.2 یا جدیدتر لازم است.'
-php -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' || fail 'نسخهٔ PHP باید 8.2 یا جدیدتر باشد.'
-php -r '$required=["pdo_mysql","curl","openssl","mbstring","iconv"]; $missing=array_filter($required, fn($e)=>!extension_loaded($e)); if ($missing) {fwrite(STDERR, "Missing PHP extensions: ".implode(", ",$missing)."\n"); exit(1);}' || fail 'افزونه‌های PHP لازم را نصب کنید.'
+PHP_BIN="${MIRZA_PHP_BIN:-php}"
+if [[ "$PHP_BIN" != */* ]]; then PHP_BIN="$(command -v "$PHP_BIN" 2>/dev/null || true)"; fi
+[[ -n "$PHP_BIN" && -x "$PHP_BIN" ]] || fail 'PHP نصب نیست. PHP 8.2 یا جدیدتر لازم است.'
+"$PHP_BIN" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' || fail 'نسخهٔ PHP باید 8.2 یا جدیدتر باشد.'
+"$PHP_BIN" -r '$required=["pdo_mysql","curl","openssl","mbstring","iconv"]; $missing=array_filter($required, fn($e)=>!extension_loaded($e)); if ($missing) {fwrite(STDERR, "Missing PHP extensions: ".implode(", ",$missing)."\n"); exit(1);}' || fail 'افزونه‌های PHP لازم را نصب کنید.'
 command -v openssl >/dev/null 2>&1 || fail 'openssl برای ساخت کلید رمزنگاری لازم است.'
 
 printf '\n%s\n' '— نصب ربات‌ساز MIRZA PLUS —'
@@ -64,7 +66,7 @@ MIRZA_DB_NAME="$DB_NAME" \
 MIRZA_DB_USER="$DB_USER" \
 MIRZA_DB_PASSWORD="$DB_PASS" \
 MIRZA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
-php -r '
+"$PHP_BIN" -r '
 $path = getenv("CONFIG_PATH");
 $dsn = "mysql:host=" . getenv("MIRZA_DB_HOST") . ";port=" . getenv("MIRZA_DB_PORT") . ";dbname=" . getenv("MIRZA_DB_NAME") . ";charset=utf8mb4";
 $config = [
@@ -78,7 +80,7 @@ if (file_put_contents($path, $content, LOCK_EX) === false) { fwrite(STDERR, "Can
 ' || fail 'ساخت فایل تنظیمات ناموفق بود.'
 chmod 640 "$INSTALL_DIR/config.php"
 
-MIRZA_ADMIN_USER="$ADMIN_USER" MIRZA_ADMIN_PASSWORD="$ADMIN_PASS" php "$INSTALL_DIR/scripts/initialize.php" || fail 'آماده‌سازی دیتابیس ناموفق بود؛ دسترسی دیتابیس و پیام خطا را بررسی کنید.'
+MIRZA_ADMIN_USER="$ADMIN_USER" MIRZA_ADMIN_PASSWORD="$ADMIN_PASS" "$PHP_BIN" "$INSTALL_DIR/scripts/initialize.php" || fail 'آماده‌سازی دیتابیس ناموفق بود؛ دسترسی دیتابیس و پیام خطا را بررسی کنید.'
 
 if [[ "$EUID" -eq 0 ]] && id www-data >/dev/null 2>&1; then
   chown -R root:www-data "$INSTALL_DIR"
@@ -88,8 +90,8 @@ if [[ "$EUID" -eq 0 ]] && id www-data >/dev/null 2>&1; then
   chmod 640 "$INSTALL_DIR/config.php"
 fi
 
-if [[ "$EUID" -eq 0 ]] && command -v crontab >/dev/null 2>&1 && id www-data >/dev/null 2>&1; then
-  php_bin="$(command -v php)"
+if [[ "$EUID" -eq 0 && "${MIRZA_AUTOMATED_INSTALL:-0}" != '1' ]] && command -v crontab >/dev/null 2>&1 && id www-data >/dev/null 2>&1; then
+  php_bin="$PHP_BIN"
   cron_marker="# mirza-plus-builder-expiry"
   current_cron="$(crontab -u www-data -l 2>/dev/null || true)"
   if ! grep -Fq "$cron_marker" <<<"$current_cron"; then
@@ -98,14 +100,18 @@ if [[ "$EUID" -eq 0 ]] && command -v crontab >/dev/null 2>&1 && id www-data >/de
 fi
 
 unset DB_PASS ADMIN_PASS
-info 'نصب اولیه انجام شد.'
-printf 'مسیر برنامه: %s\n' "$INSTALL_DIR"
-printf 'DocumentRoot وب‌سرور را روی این مسیر قرار بده: %s/public\n' "$INSTALL_DIR"
-printf 'آدرس تنظیم‌شده: %s\n' "$APP_URL"
-printf '\n%s\n' 'گام‌های بعدی:'
-printf '  ۱) دامنه را با TLS معتبر (HTTPS) به همین مسیر وصل کن.\n'
-printf '  ۲) فقط پوشهٔ public را از وب قابل‌دسترسی کن؛ config.php و src/ نباید public باشند.\n'
-printf '  ۳) با نام کاربری مدیر وارد پنل شو و قیمت/مدت محصول MIRZA PLUS را تنظیم کن.\n'
-printf '  ۴) در تنظیمات، لینک پرداخت Wise و راهنمای واریز را قرار بده.\n'
-printf '  ۵) برای ثبت ربات، مالک باید در ربات خودش /start و سپس /verify را انجام دهد.\n'
-printf '\n%s\n' 'پیش‌نمایش محلی در نصب تازه، دادهٔ نمونه است؛ برای استفادهٔ واقعی باید همین API و دیتابیس نصب‌شده در دسترس باشند.'
+if [[ "${MIRZA_AUTOMATED_INSTALL:-0}" == '1' ]]; then
+  info 'هسته و دیتابیس آماده شد؛ نصب‌کنندهٔ مرحله‌ای، وب‌سرور و HTTPS را ادامه می‌دهد.'
+else
+  info 'نصب اولیه انجام شد.'
+  printf 'مسیر برنامه: %s\n' "$INSTALL_DIR"
+  printf 'DocumentRoot وب‌سرور را روی این مسیر قرار بده: %s/public\n' "$INSTALL_DIR"
+  printf 'آدرس تنظیم‌شده: %s\n' "$APP_URL"
+  printf '\n%s\n' 'گام‌های بعدی:'
+  printf '  ۱) دامنه را با TLS معتبر (HTTPS) به همین مسیر وصل کن.\n'
+  printf '  ۲) فقط پوشهٔ public را از وب قابل‌دسترسی کن؛ config.php و src/ نباید public باشند.\n'
+  printf '  ۳) با نام کاربری مدیر وارد پنل شو و قیمت/مدت محصول MIRZA PLUS را تنظیم کن.\n'
+  printf '  ۴) در تنظیمات، لینک پرداخت Wise و راهنمای واریز را قرار بده.\n'
+  printf '  ۵) برای ثبت ربات، مالک باید در ربات خودش /start و سپس /verify را انجام دهد.\n'
+  printf '\n%s\n' 'پیش‌نمایش محلی در نصب تازه، دادهٔ نمونه است؛ برای استفادهٔ واقعی باید همین API و دیتابیس نصب‌شده در دسترس باشند.'
+fi
