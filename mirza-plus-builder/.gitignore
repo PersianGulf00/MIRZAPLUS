@@ -1,6 +1,0 @@
-/config.php
-/config.php.backup.*
-/var/*
-!/var/.gitkeep
-*.log
-.DS_Store
