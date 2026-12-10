@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/inc/config.php';
 require_once __DIR__ . '/inc/icons.php';
+require_once dirname(__DIR__) . '/bot_catalog_buttons.php';
 require_auth();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add') {
@@ -11,13 +12,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add')
     header('Location: category.php');
     exit;
   }
+  $appearance = botCatalogButtonAppearanceFromInput($_POST);
+  if (!$appearance['valid']) {
+    $errorKey = $appearance['error'] === 'style' ? 'catalogButtonStyleInvalid' : 'catalogButtonEmojiInvalid';
+    flash('error', $textbotlang['panel'][$errorKey]);
+    header('Location: category.php');
+    exit;
+  }
   if (db_count($pdo, "SELECT COUNT(*) FROM category WHERE remark = ?", [$remark])) {
     flash('error', $textbotlang['panel']['categoryNameExists']);
     header('Location: category.php');
     exit;
   }
   try {
-    db_query($pdo, "INSERT INTO category (remark) VALUES (?)", [$remark]);
+    db_query(
+      $pdo,
+      "INSERT INTO category (remark, button_style, button_custom_emoji_id, button_emoji_fallback) VALUES (?, ?, ?, ?)",
+      [$remark, $appearance['button_style'], $appearance['button_custom_emoji_id'], $appearance['button_emoji_fallback']]
+    );
     db_query($pdo, "UPDATE category SET display_order = id WHERE id = ?", [$pdo->lastInsertId()]);
     flash('success', $textbotlang['panel']['categoryAdded']);
   } catch (Exception $e) {
@@ -31,10 +43,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit'
   csrf_check_post();
   $cid = (int) ($_POST['edit_id'] ?? 0);
   $remark = trim($_POST['remark'] ?? '');
+  $currentAppearance = db_fetch($pdo, "SELECT button_style, button_custom_emoji_id, button_emoji_fallback FROM category WHERE id=?", [$cid]) ?? [];
+  $appearance = botCatalogButtonAppearanceFromInput(botCatalogButtonAppearanceUpdateInput($_POST, $currentAppearance));
+  if (!$appearance['valid']) {
+    $errorKey = $appearance['error'] === 'style' ? 'catalogButtonStyleInvalid' : 'catalogButtonEmojiInvalid';
+    flash('error', $textbotlang['panel'][$errorKey]);
+    header('Location: category.php');
+    exit;
+  }
   if ($cid && $remark !== '') {
     try {
       $pdo->beginTransaction();
-      db_query($pdo, "UPDATE category SET remark=? WHERE id=?", [$remark, $cid]);
+      db_query(
+        $pdo,
+        "UPDATE category SET remark=?, button_style=?, button_custom_emoji_id=?, button_emoji_fallback=? WHERE id=?",
+        [$remark, $appearance['button_style'], $appearance['button_custom_emoji_id'], $appearance['button_emoji_fallback'], $cid]
+      );
       if (isset($_POST['position'])) {
         move_display_order($pdo, 'category', $cid, (int) $_POST['position']);
       }
@@ -148,6 +172,7 @@ include __DIR__ . '/inc/layout_head.php';
             <label><?= $textbotlang['panel']['categoryNameLabel'] ?></label>
             <input type="text" name="remark" class="input" placeholder="<?= htmlspecialchars($textbotlang['panel']['categoryNamePlaceholder']) ?>" required>
           </div>
+          <?php $catalogAppearanceIdPrefix = 'add_category'; $catalogAppearanceValues = []; include __DIR__ . '/inc/catalog_button_fields.php'; ?>
         </div>
       </div>
       <div class="modal-foot">
@@ -178,6 +203,7 @@ include __DIR__ . '/inc/layout_head.php';
             <label><?= $textbotlang['panel']['categoryFieldPosition'] ?></label>
             <input type="number" name="position" id="edit_position" class="input" min="1" max="<?= count($categories) ?>" required>
           </div>
+          <?php $catalogAppearanceIdPrefix = 'edit_category'; $catalogAppearanceValues = []; include __DIR__ . '/inc/catalog_button_fields.php'; ?>
         </div>
       </div>
       <div class="modal-foot">
@@ -193,6 +219,9 @@ window.openEditModal = function(c) {
   document.getElementById('edit_id').value = c.id || '';
   document.getElementById('edit_remark').value = c.remark || '';
   document.getElementById('edit_position').value = c.position || '';
+  document.getElementById('edit_category_button_style').value = c.button_style || '';
+  document.getElementById('edit_category_button_custom_emoji_id').value = c.button_custom_emoji_id || '';
+  document.getElementById('edit_category_button_emoji_fallback').value = c.button_emoji_fallback || '';
   openModal('editModal');
 };
 </script>

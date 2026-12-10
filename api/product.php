@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../function.php';
 require_once __DIR__ . '/utils.php';
 require_once __DIR__ . '/../botapi.php';
+require_once __DIR__ . '/../bot_catalog_buttons.php';
 require_once __DIR__ . '/../panels.php';
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -103,6 +104,10 @@ function prod_product_add(array $data, string $method): void
     $price = requireInt($data, 'price', 0);
     $dataLimit = requireInt($data, 'data_limit', 0);
     $serviceTime = requireInt($data, 'time', 0);
+    $appearance = botCatalogButtonAppearanceFromInput($data);
+    if (!$appearance['valid']) {
+        sendJsonResponse(false, 'Invalid button appearance', [], 400);
+    }
 
     $prodcut = select("product", "*", "name_product", $data['name'], "count");
     if ($prodcut != 0) {
@@ -134,6 +139,9 @@ function prod_product_add(array $data, string $method): void
             'category' => empty($data['category']) ? null : $data['category'],
             'one_buy_status' => empty($data['one_buy_status']) ? 0 : $data['one_buy_status'],
             'hide_panel' => empty($data['hide_panel']) ? "{}" : (is_array($data['hide_panel']) ? json_encode($data['hide_panel']) : $data['hide_panel']),
+            'button_style' => $appearance['button_style'],
+            'button_custom_emoji_id' => $appearance['button_custom_emoji_id'],
+            'button_emoji_fallback' => $appearance['button_emoji_fallback'],
         ];
 
         $columns = implode(',', array_keys($productData));
@@ -187,6 +195,27 @@ function prod_product_edit(array $data, string $method): void
         }
     }
 
+    $appearanceKeys = ['button_style', 'button_custom_emoji_id', 'button_emoji_fallback'];
+    $appearanceProvided = false;
+    foreach ($appearanceKeys as $appearanceKey) {
+        if (array_key_exists($appearanceKey, $data)) {
+            $appearanceProvided = true;
+            break;
+        }
+    }
+    $appearanceFields = [];
+    if ($appearanceProvided) {
+        $appearance = botCatalogButtonAppearanceFromInput(botCatalogButtonAppearanceUpdateInput($data, $product));
+        if (!$appearance['valid']) {
+            sendJsonResponse(false, 'Invalid button appearance', [], 400);
+        }
+        $appearanceFields = [
+            'button_style' => $appearance['button_style'],
+            'button_custom_emoji_id' => $appearance['button_custom_emoji_id'],
+            'button_emoji_fallback' => $appearance['button_emoji_fallback'],
+        ];
+    }
+
     foreach (['price', 'volume', 'data_limit', 'time'] as $numericField) {
         if (isset($data[$numericField])) {
             $data[$numericField] = requireInt($data, $numericField, 0);
@@ -208,6 +237,7 @@ function prod_product_edit(array $data, string $method): void
             'one_buy_status' => isset($data['one_buy_status']) ? $data['one_buy_status'] : $product['one_buy_status'],
             'hide_panel' => isset($data['hide_panel']) ? json_encode($data['hide_panel']) : $product['hide_panel'],
         ];
+        $productData = array_merge($productData, $appearanceFields);
         $setParts = [];
         foreach ($productData as $key => $value) {
             $setParts[] = "{$key} = :{$key}";

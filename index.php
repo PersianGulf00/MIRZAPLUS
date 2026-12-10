@@ -1534,9 +1534,10 @@ if ($isBotTextEditorCallback) {
                 $result['price_product'] = number_format($result['price_product']);
                 $namekeyboard = $result['name_product'] . " - " . $result['price_product'] . $textbotlang['common']['labels']['tomanUnit'];
             }
-            $productextend['inline_keyboard'][] = [
-                ['text' => $namekeyboard, 'callback_data' => "serviceextendselect_" . $result['code_product']]
-            ];
+            $productextend['inline_keyboard'][] = [applyBotCatalogButtonAppearance([
+                'text' => $namekeyboard,
+                'callback_data' => "serviceextendselect_" . $result['code_product'],
+            ], $result)];
         }
         $productextend['inline_keyboard'][] = [
             ['text' => $textbotlang['keyboard']['renewCurrentPlan'], 'callback_data' => "exntedagei"]
@@ -1607,9 +1608,10 @@ if ($isBotTextEditorCallback) {
             $result['price_product'] = number_format($result['price_product']);
             $namekeyboard = $result['name_product'] . " - " . $result['price_product'] . $textbotlang['common']['labels']['tomanUnit'];
         }
-        $productextend['inline_keyboard'][] = [
-            ['text' => $namekeyboard, 'callback_data' => "serviceextendselect_" . $result['code_product']]
-        ];
+        $productextend['inline_keyboard'][] = [applyBotCatalogButtonAppearance([
+            'text' => $namekeyboard,
+            'callback_data' => "serviceextendselect_" . $result['code_product'],
+        ], $result)];
     }
     if ($nameloc['name_product'] == $textbotlang['users']['customSellVolume']['btnVolume'] || $nameloc['name_product'] == $textbotlang['users']['customSellVolume']['btnService']) {
         $productextend['inline_keyboard'][] = [

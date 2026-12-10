@@ -40,6 +40,12 @@ jobs:
       - name: Test inline button styles
         run: php tests/bot_button_styles_test.php
 
+      - name: Test catalog button appearance settings
+        run: php tests/bot_catalog_buttons_test.php
+
+      - name: Test agent bot catalog button compatibility
+        run: php tests/vpnbot_button_compat_test.php
+
       - name: Test premium emoji message-only scope
         run: php tests/bot_text_emoji_scope_test.php
 

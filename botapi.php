@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/bot_button_styles.php';
+require_once __DIR__ . '/bot_catalog_buttons.php';
 function isTelegramChatIdEmpty($chat_id): bool
 {
     if ($chat_id === null || $chat_id === false) {
@@ -184,12 +185,18 @@ function telegram($method, $datas = [], $token = null, $allowEmojiFallback = tru
         $buttonStyleFallbackPayload = stripBotInlineButtonStyles($datas['reply_markup']) !== $datas['reply_markup'];
     }
 
+    $catalogButtonStylePayload = isset($datas['reply_markup']) && is_string($datas['reply_markup']) ? $datas : null;
     $premiumEmojiPayload = null;
     if (function_exists('splitCustomEmojiLabel') && payloadHasCustomEmoji($datas)) {
-        $premiumEmojiPayload = $datas;
+        $premiumEmojiPayload = is_array($catalogButtonStylePayload) ? $catalogButtonStylePayload : $datas;
+        if (isset($datas['reply_markup']) && is_string($datas['reply_markup'])) {
+            $datas['reply_markup'] = restoreBotCatalogButtonStyles($datas['reply_markup']);
+        }
         $datas = customEmojiBlocked($token)
             ? stripCustomEmojiPayload($datas)
             : applyCustomEmojiPayload($datas);
+    } elseif (isset($datas['reply_markup']) && is_string($datas['reply_markup'])) {
+        $datas['reply_markup'] = restoreBotCatalogButtonStyles($datas['reply_markup']);
     }
 
     $ch = curl_init($url);
@@ -254,7 +261,7 @@ function telegram($method, $datas = [], $token = null, $allowEmojiFallback = tru
             return $retry;
         }
         if ($allowButtonStyleFallback && $errorCode === 400 && stripos($description, 'style') !== false && $buttonStyleFallbackPayload) {
-            $retryData = $datas;
+            $retryData = is_array($premiumEmojiPayload) ? $premiumEmojiPayload : $datas;
             $retryData['reply_markup'] = stripBotInlineButtonStyles($retryData['reply_markup']);
             return telegram($method, $retryData, $token, $allowEmojiFallback, false);
         }

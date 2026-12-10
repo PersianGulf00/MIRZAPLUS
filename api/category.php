@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../function.php';
 require_once __DIR__ . '/utils.php';
 require_once __DIR__ . '/../botapi.php';
+require_once __DIR__ . '/../bot_catalog_buttons.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 date_default_timezone_set('Asia/Tehran');
@@ -85,9 +86,16 @@ function cat_category_add(array $data, string $method): void
 
     validateMethod('POST', $method);
     requireFields($data, ['remark']);
+    $appearance = botCatalogButtonAppearanceFromInput($data);
+    if (!$appearance['valid']) {
+        sendJsonResponse(false, 'Invalid button appearance', [], 400);
+    }
     try {
         $categoryData = [
             'remark' => $data['remark'],
+            'button_style' => $appearance['button_style'],
+            'button_custom_emoji_id' => $appearance['button_custom_emoji_id'],
+            'button_emoji_fallback' => $appearance['button_emoji_fallback'],
         ];
 
         $columns = implode(',', array_keys($categoryData));
@@ -122,10 +130,31 @@ function cat_category_edit(array $data, string $method): void
         sendJsonResponse(false, "category not found", [], 200);
     }
 
-    try {
-        $categoryData = [
-            'remark' => isset($data['remark']) ? $data['remark'] : $category['remark'],
+    $appearanceKeys = ['button_style', 'button_custom_emoji_id', 'button_emoji_fallback'];
+    $appearanceProvided = false;
+    foreach ($appearanceKeys as $appearanceKey) {
+        if (array_key_exists($appearanceKey, $data)) {
+            $appearanceProvided = true;
+            break;
+        }
+    }
+    $appearanceFields = [];
+    if ($appearanceProvided) {
+        $appearance = botCatalogButtonAppearanceFromInput(botCatalogButtonAppearanceUpdateInput($data, $category));
+        if (!$appearance['valid']) {
+            sendJsonResponse(false, 'Invalid button appearance', [], 400);
+        }
+        $appearanceFields = [
+            'button_style' => $appearance['button_style'],
+            'button_custom_emoji_id' => $appearance['button_custom_emoji_id'],
+            'button_emoji_fallback' => $appearance['button_emoji_fallback'],
         ];
+    }
+
+    try {
+        $categoryData = array_merge([
+            'remark' => isset($data['remark']) ? $data['remark'] : $category['remark'],
+        ], $appearanceFields);
 
         $setParts = [];
         foreach ($categoryData as $key => $value) {

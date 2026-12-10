@@ -2,6 +2,7 @@
 require_once 'vendor/autoload.php';
 require 'config.php';
 require_once __DIR__ . '/bot_text_emoji.php';
+require_once __DIR__ . '/bot_catalog_buttons.php';
 ini_set('error_log', 'error_log');
 
 const MIN_PHP_VERSION = PHP_VERSION_ID >= 80500 ? '8.5.12' : '8.4.27';
@@ -2977,7 +2978,10 @@ function extend_product_keyboard(array $invoice, array $user, ?string $category,
         $label = $row['name_product'];
         if ($showPrice != "offshowprice")
             $label .= " - " . number_format($price) . $textbotlang['common']['labels']['tomanUnit'];
-        $kb['inline_keyboard'][] = [['text' => $label, 'callback_data' => "serviceextendselect_" . $row['code_product']]];
+        $kb['inline_keyboard'][] = [applyBotCatalogButtonAppearance([
+            'text' => $label,
+            'callback_data' => "serviceextendselect_" . $row['code_product'],
+        ], $row)];
     }
     if ($invoice['name_product'] == $textbotlang['users']['customSellVolume']['btnVolume'] || $invoice['name_product'] == $textbotlang['users']['customSellVolume']['btnService']) {
         $kb['inline_keyboard'][] = [['text' => $textbotlang['keyboard']['selectCurrentService'], 'callback_data' => "serviceextendselect_pre"]];

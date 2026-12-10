@@ -135,8 +135,8 @@ function stripBotInlineButtonStyles($replyMarkup): string
             continue;
         }
         foreach ($row as $buttonIndex => $button) {
-            if (is_array($button) && array_key_exists('style', $button)) {
-                unset($button['style']);
+            if (is_array($button) && (array_key_exists('style', $button) || array_key_exists('_bot_catalog_style', $button))) {
+                unset($button['style'], $button['_bot_catalog_style']);
                 $markup['inline_keyboard'][$rowIndex][$buttonIndex] = $button;
                 $changed = true;
             }

@@ -18,7 +18,10 @@ return [
         category varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
         hide_panel TEXT NOT NULL,
         status_product varchar(20) NOT NULL DEFAULT 'active',
-        display_order INT NOT NULL DEFAULT 0
+        display_order INT NOT NULL DEFAULT 0,
+        button_style VARCHAR(16) NOT NULL DEFAULT '',
+        button_custom_emoji_id VARCHAR(64) NOT NULL DEFAULT '',
+        button_emoji_fallback VARCHAR(32) NOT NULL DEFAULT ''
         SQL,
     'columns' => [
         ['code_product', null, 'varchar(50)'],
@@ -33,6 +36,9 @@ return [
         ['hide_panel', '{}', 'TEXT'],
         ['status_product', 'active', "VARCHAR(20) NOT NULL DEFAULT 'active'"],
         ['display_order', null, 'INT NOT NULL DEFAULT 0'],
+        ['button_style', '', "VARCHAR(16) NOT NULL DEFAULT ''"],
+        ['button_custom_emoji_id', '', "VARCHAR(64) NOT NULL DEFAULT ''"],
+        ['button_emoji_fallback', '', "VARCHAR(32) NOT NULL DEFAULT ''"],
         ['limit_ip', '0', 'INT NOT NULL DEFAULT 0'],
     ],
 ];
